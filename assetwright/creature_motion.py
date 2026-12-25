@@ -61,6 +61,14 @@ def limited(matrix: np.ndarray, most: float) -> np.ndarray:
     return matrix if angle <= most else partial(matrix, most / angle)
 
 
+def framed(direction, normal) -> np.ndarray:
+    """Axes with the first along `direction` and the second as near to `normal` as it can be."""
+    first = np.asarray(direction, dtype=float) / np.linalg.norm(direction)
+    second = np.asarray(normal, dtype=float) - first * (first @ normal)
+    second = second / np.linalg.norm(second)
+    return np.column_stack([first, second, np.cross(first, second)])
+
+
 def stretch_along(axis: np.ndarray, amount: float) -> np.ndarray:
     """Longer along the axis and thinner across it, keeping the volume."""
     along = np.outer(axis, axis)
@@ -80,6 +88,32 @@ class Leg:
     upright: bool  # stands under the body like a dog's, not out to the side like a spider's
     folds: np.ndarray  # how far each of them turns per unit of folding
     row: int = 0  # 0 is the front pair
+    toes: list[list[int]] = field(default_factory=list)  # if the foot splits; they move with it
+
+
+@dataclass
+class Wing:
+    """An arm ending in long fingers that spread a sheet of skin."""
+    arm: list[int]  # from the body to the wrist; the last three are shoulder, elbow and wrist
+    fingers: list[list[int]]  # the leading edge first
+    side: int  # +1 left, -1 right
+    #: rest direction across the arm's and the fingers' skin, out of its underside on the left wing
+    #: and out of its top on the right
+    arm_normal: np.ndarray
+    finger_normal: np.ndarray
+
+
+@dataclass
+class WingGoal:
+    """Directions are in the world, already mirrored for the wing's side. Either `upper` and `fore`
+    aim the two halves of the arm, or `wrist` is a point to reach, with the elbow towards `elbow`."""
+    fingers: list[np.ndarray]
+    under: np.ndarray  # which way the underside of the spread skin faces
+    curl: float = 0.0  # degrees each finger joint bends towards the underside
+    upper: np.ndarray | None = None
+    fore: np.ndarray | None = None
+    wrist: np.ndarray | None = None
+    elbow: np.ndarray | None = None
 
 
 @dataclass
@@ -98,6 +132,7 @@ class Pose:
     turns: dict[int, np.ndarray] = field(default_factory=dict)
     smears: dict[int, float] = field(default_factory=dict)
     legs: list[LegGoal] = field(default_factory=list)
+    wings: list[WingGoal] = field(default_factory=list)
 
 
 @dataclass
@@ -107,7 +142,7 @@ class Solved:
     stretch: np.ndarray
     world: np.ndarray
     heads: np.ndarray
-    missed: float = 0.0  # worst distance between a leg's goal and where it could reach
+    missed: float = 0.0  # worst distance between a foot's or wrist's goal and where it could reach
 
 
 class Creature:
@@ -125,27 +160,36 @@ class Creature:
         self.axes = axes / np.maximum(np.linalg.norm(axes, axis=1, keepdims=True), 1e-9)
 
         front, rear = [], []
-        chains = [self._chain(i) for i in range(count) if not self.children[i]]
+        self.wings = self._find_wings()
+        self._claws_to_wrists()
+        feet = self._split_feet()
+        hidden = {j for foot in feet for j in self._below(foot)[1:]}
+        hidden |= {j for wing in self.wings for j in self._below(wing.arm[0])}
+        chains = [self._chain(i) for i in range(count)
+                  if i not in hidden and (i in feet or not self.children[i])]
         grounded = []
         for chain in chains:
-            owned = vertices[weights[:, chain].sum(axis=1) > 0.5]
+            owned = vertices[weights[:, [*chain[:-1], *self._below(chain[-1])]].sum(axis=1) > 0.5]
             if len(chain) >= 3 and len(owned) and owned[:, 2].min() < 0.12:
                 grounded.append(chain)
         # A hanging tail can reach the ground too, but unlike a leg it runs along the middle.
         aside = [np.abs(heads[chain][:, 0]).mean() for chain in grounded]
         self.legs = [self._leg(chain) for chain, x in zip(grounded, aside, strict=True)
                      if x > 0.4 * np.median(aside)]
-        if len(self.legs) < 4:
-            raise ValueError(f"found {len(self.legs)} legs; clips need a creature with at least 4")
+        if len(self.legs) < (2 if self.wings else 4):
+            raise ValueError(f"found {len(self.legs)} legs and {len(self.wings)} wings; clips need a "
+                             "creature with at least 4 legs, or 2 and wings")
         middle = np.mean([leg.home[1] for leg in self.legs])
-        in_legs = {j for leg in self.legs for j in (leg.shoulder_blade, *leg.joints, *leg.foot)}
+        in_legs = {j for leg in self.legs
+                   for j in (leg.shoulder_blade, *leg.joints, *leg.foot, *(j for toe in leg.toes for j in toe))}
         for chain in chains:
             if chain[0] in in_legs or weights[:, chain].sum() < 30:
                 continue
             (front if tails[chain[-1]][1] < middle else rear).append(chain)
         #: one forward limb is a neck and head, which may end in a jaw and ears; a pair is feelers
-        self.head = front[0] if len(front) == 1 else self._shared_neck(front)
+        self.head = self._neck(front)
         self.feelers = [] if self.head else front
+        self.jaw = self._find_jaw()
         self.rear = max(rear, key=lambda c: weights[:, c].sum(), default=[])  # tail or abdomen
         self.spine = self._path_to(self.head[0])[1:-1] if self.head else []
         #: the back half of the trunk, from the root to the hips
@@ -161,7 +205,8 @@ class Creature:
                 leg.row = i
         self.legs.sort(key=lambda leg: (leg.row, -leg.side))
         self.pivot = np.mean([heads[leg.joints[0]] for leg in self.legs], axis=0) * (0, 1, 1)
-        trunk = [j for j in range(count) if j not in in_legs]
+        in_wings = {j for wing in self.wings for j in self._below(wing.arm[0])}
+        trunk = [j for j in range(count) if j not in in_legs | in_wings]
         self.trunk_skin = weights[:, trunk].sum(axis=1) > 0.6
 
     def _chain(self, leaf: int) -> list[int]:
@@ -171,13 +216,88 @@ class Creature:
             chain.append(parent)
         return chain[::-1]
 
-    def _shared_neck(self, chains: list[list[int]]) -> list[int]:
-        """The joints that every one of these limbs hangs from, beyond the last one with a leg."""
-        if not chains:
+    def _below(self, joint: int) -> list[int]:
+        found = [joint]
+        for each in found:
+            found.extend(self.children[each])
+        return found
+
+    def _owned(self, joint: int) -> float:
+        """How much skin hangs from this joint and everything below it."""
+        return float(self.weights[:, self._below(joint)].sum())
+
+    def _claws_to_wrists(self) -> None:
+        """Skin past the end of a wing's forearm turns with the wrist, not with the forearm."""
+        for wing in self.wings:
+            elbow, wrist = wing.arm[-2:]
+            along = self.heads[wrist] - self.heads[elbow]
+            past = (self.vertices - self.heads[wrist]) @ along / np.linalg.norm(along)
+            share = np.clip(past / 0.02, 0, 1) * self.weights[:, elbow]
+            self.weights[:, elbow] -= share
+            self.weights[:, wrist] += share
+
+    def _split_feet(self) -> set[int]:
+        """Ankles from which several toes spread along the ground."""
+        return {j for j in range(len(self.parents))
+                if len(self.children[j]) > 1 and self.heads[self._below(j)][:, 2].max() < 0.12}
+
+    def _find_wings(self) -> list[Wing]:
+        wings = []
+        for shoulder in (j for j in range(len(self.parents)) if self.parents[j] != -1
+                         and abs(self.heads[j][0]) > 0.04 >= abs(self.heads[self.parents[j]][0])):
+            limb = self._below(shoulder)
+            wrist = max(limb, key=lambda j: (len(self.children[j]), len(self._path_to(j))))
+            arm = self._path_to(wrist)[self._path_to(wrist).index(shoulder):]
+            fingers = []
+            for joint in self.children[wrist]:
+                finger = [joint]
+                while self.children[finger[-1]]:
+                    finger.append(max(self.children[finger[-1]], key=self._owned))
+                if np.linalg.norm(self.tails[finger[-1]] - self.heads[wrist]) > 0.2:
+                    fingers.append(finger)
+            if len(arm) < 3 or len(fingers) < 2 or self.heads[wrist][2] < 0.12:
+                continue
+            fingers.sort(key=lambda f: self.tails[f[-1]][1])
+            upper, fore = self.heads[arm[-2]] - self.heads[arm[-3]], self.heads[wrist] - self.heads[arm[-2]]
+            first, last = (self.tails[f[-1]] - self.heads[f[0]] for f in (fingers[0], fingers[-1]))
+            wings.append(Wing(arm=arm, fingers=fingers, side=1 if self.heads[wrist][0] > 0 else -1,
+                              arm_normal=np.cross(upper, fore), finger_normal=np.cross(last, first)))
+        return sorted(wings, key=lambda wing: -wing.side)
+
+    def _neck(self, chains: list[list[int]]) -> list[int]:
+        """The run of joints from the shoulders to the skull, where a jaw or ears may branch off."""
+        limbs = [*(leg.joints[0] for leg in self.legs), *(wing.arm[0] for wing in self.wings)]
+        trunk = {self.root, *(j for limb in limbs for j in self._path_to(limb))}
+        starts = {next(j for j in self._path_to(chain[-1]) if j not in trunk) for chain in chains}
+        heaviest = max(map(self._owned, starts), default=0)
+        starts = [j for j in starts if self._owned(j) > 0.15 * heaviest]  # the rest are stubs
+        if len(starts) != 1:
             return []
-        carries_legs = {j for leg in self.legs for j in self._path_to(leg.joints[0])}
-        paths = [self._path_to(chain[-1]) for chain in chains]
-        return [j for j in paths[0] if j not in carries_legs and all(j in path for path in paths)]
+        neck = starts
+        while len(onward := [j for j in self.children[neck[-1]]
+                             if self._owned(j) > 0.02 * heaviest]) == 1:
+            neck.append(onward[0])
+        return neck
+
+    def _find_jaw(self) -> int | None:
+        """The lowest part hinged to the skull on the middle line, if there is a snout above it. With a
+        mouth drawn shut there is only one such part, and it is the whole muzzle."""
+        if not self.head:
+            return None
+
+        def level(joint: int) -> float:
+            share = self.weights[:, self._below(joint)].sum(axis=1)
+            return float(share @ self.vertices[:, 2] / max(share.sum(), 1e-9))
+        middle = [j for j in self.children[self.head[-1]]
+                  if abs(self.tails[j][0]) < 0.03 and self._owned(j) > 30]
+        jaw = min(middle, key=level, default=None)
+        if jaw is None:
+            return None
+        share = self.weights[:, self._below(jaw)].sum(axis=1)
+        reach = np.percentile(self.vertices[share > 0.5][:, 1], 25)  # the front quarter begins here
+        rest = self.weights[:, self._below(self.head[-1])].sum(axis=1) - share
+        snout = rest * (self.vertices[:, 1] < reach) * (self.vertices[:, 2] > level(jaw))
+        return jaw if snout.sum() > 0.1 * share.sum() else None
 
     def _path_to(self, joint: int) -> list[int]:
         path = [joint]
@@ -211,6 +331,7 @@ class Creature:
             near = i - 1 if i > 0 else i + 1
             folds[i] = -0.7 * folds[near] if 0 <= near < len(folds) else 25
         return Leg(shoulder_blade=blade, joints=joints, foot=toes, axis=axis, bends=bends, folds=folds,
+                   toes=[self._below(j) for j in self.children[toes[-1]]],
                    upright=bool(upright),
                    home=self.heads[joints[-1]].copy(), side=1 if self.heads[joints[-1]][0] > 0 else -1)
 
@@ -256,6 +377,7 @@ class Creature:
         body = pose.body @ np.diag(pose.scale)
         starts = {(leg.shoulder_blade if leg.shoulder_blade is not None else leg.joints[0]): i
                   for i, leg in enumerate(self.legs)}
+        shoulders = {wing.arm[-3]: i for i, wing in enumerate(self.wings)}
         for joint, matrix in pose.turns.items():
             local[joint] = matrix
         for joint, amount in pose.smears.items():
@@ -272,10 +394,16 @@ class Creature:
             if joint in starts and pose.legs:
                 self._pose_leg(self.legs[starts[joint]], pose.legs[starts[joint]], above,
                                heads[joint], local, stretch)
+            if joint in shoulders and pose.wings:
+                self._pose_wing(self.wings[shoulders[joint]], pose.wings[shoulders[joint]], above,
+                                heads[joint], local)
             world[joint] = above @ local[joint] @ stretch_along(self.axes[joint], stretch[joint])
         for leg, goal in zip(self.legs, pose.legs, strict=False):
             if goal.smear == 1:
                 missed = max(missed, float(np.linalg.norm(heads[leg.joints[-1]] - goal.ankle)))
+        for wing, goal in zip(self.wings, pose.wings, strict=False):
+            if goal.wrist is not None:
+                missed = max(missed, float(np.linalg.norm(heads[wing.arm[-1]] - goal.wrist)))
         return Solved(local, stretch, world, heads, missed)
 
     def _pose_leg(self, leg: Leg, goal: LegGoal, above: np.ndarray, start: np.ndarray,
@@ -305,6 +433,46 @@ class Creature:
             along = (leg.home - hip) / np.linalg.norm(leg.home - hip)
             best = max(leg.joints[:-1], key=lambda j: abs(self.axes[j] @ along))
             stretch[best] = goal.smear
+
+    def _pose_wing(self, wing: Wing, goal: WingGoal, above: np.ndarray, start: np.ndarray,
+                   local: np.ndarray) -> None:
+        shoulder, elbow, wrist = wing.arm[-3:]
+        rest_upper, rest_fore = (self.heads[elbow] - self.heads[shoulder],
+                                 self.heads[wrist] - self.heads[elbow])
+        under = wing.side * np.asarray(goal.under, dtype=float)
+        if goal.wrist is None:
+            upper, fore, across = goal.upper, goal.fore, under
+        else:
+            a, b = np.linalg.norm(rest_upper), np.linalg.norm(rest_fore)
+            aim = goal.wrist - start
+            reach = float(np.clip(np.linalg.norm(aim), 1.05 * abs(a - b), 0.995 * (a + b)))
+            aim = aim / np.linalg.norm(aim)
+            along = (a * a + reach * reach - b * b) / (2 * reach)
+            out = goal.elbow - aim * (aim @ goal.elbow)
+            upper = aim * along + out / np.linalg.norm(out) * np.sqrt(max(a * a - along * along, 0))
+            fore = aim * reach - upper
+            across = np.cross(upper, fore)
+        carried = pure_rotation(above)
+
+        def aim_at(joint: int, rest, rest_normal, wanted, normal) -> None:
+            nonlocal carried
+            turned = framed(wanted, normal) @ framed(rest, rest_normal).T
+            local[joint] = carried.T @ turned
+            carried = turned
+
+        aim_at(shoulder, rest_upper, wing.arm_normal, upper, across)
+        aim_at(elbow, rest_fore, wing.arm_normal, fore, across)
+        middle = sum(self.tails[f[-1]] - self.heads[f[0]] for f in wing.fingers)
+        aim_at(wrist, middle, wing.finger_normal, sum(goal.fingers), under)
+        hand = carried
+        for finger, direction in zip(wing.fingers, goal.fingers, strict=True):
+            carried = hand
+            direction = np.asarray(direction, dtype=float) / np.linalg.norm(direction)
+            curl = between(direction, framed(direction, goal.under)[:, 1])  # a quarter turn under
+            for i, joint in enumerate(finger):
+                bend = partial(curl, goal.curl * i / 90)
+                aim_at(joint, self.tails[joint] - self.heads[joint], wing.finger_normal,
+                       bend @ direction, bend @ under)
 
     def ground_legs(self) -> list[LegGoal]:
         return [LegGoal(leg.home.copy()) for leg in self.legs]
@@ -395,7 +563,8 @@ def without_strays(vertices: np.ndarray, weights: np.ndarray, heads: np.ndarray,
     """
     distance = distance_to_bones(vertices, heads, tails)
     nearest = distance.min(axis=1)
-    stray = (weights > 0.01) & (distance > np.maximum(0.3, 3 * nearest)[:, None])
+    stray = (weights > 0.01) & (distance > np.minimum(np.maximum(0.3, 3 * nearest),
+                                                      np.maximum(0.12, 8 * nearest))[:, None])
     kept = np.where(stray, 0, weights)
     empty = kept.sum(axis=1) < 0.05
     kept[empty] = 0

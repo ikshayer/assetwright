@@ -31,7 +31,7 @@ This file is for any agent working on the code. `README.md` covers use.
 | `graphs.py`, `comfy.py` | ComfyUI graphs; running a private ComfyUI for one job |
 | `skeleton.py` | bone names and hierarchy, shared by every rig and clip |
 | `skinning.py` | repairs predicted skin weights (numpy only) |
-| `creature_motion.py` | finds a creature's legs, spine, head and tail; poses them (numpy only) |
+| `creature_motion.py` | finds a creature's legs, wings, spine, head, jaw and tail; poses them (numpy only) |
 | `clip_tools.py` | what a creature's own `clips.py` is written with: tracks, steps, settling |
 | `workers/` | scripts that run in another interpreter (rig environment or Blender) |
 | `clip_sets/` | which clips an animation file has and how its bones map to ours |

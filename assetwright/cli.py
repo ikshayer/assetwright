@@ -31,6 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
     image.add_argument("--kind", choices=sorted(KIND_FRAMING), default="prop")
     image.add_argument("--style", choices=available_styles(), help="optional look; none by default")
     image.add_argument("--seed", type=int, default=1)
+    image.add_argument("--wide", action="store_true", help="landscape, for wings and long bodies")
 
     command("cutout", "remove the background")
 
@@ -105,7 +106,8 @@ def run(args: argparse.Namespace) -> Path | str:
                 raise AssetError("--file needs --licence, for example 'own work' or 'CC0'")
             return pipeline.use_image(asset, args.file, kind=args.kind, licence=args.licence)
         return pipeline.make_image(machine, asset, args.subject, kind=args.kind, style=args.style,
-                                   seed=args.seed)
+                                   seed=args.seed, width=1280 if args.wide else 1024,
+                                   height=1024 if args.wide else 1280)
     if args.command == "cutout":
         return pipeline.cut_out(machine, asset)
     if args.command == "mesh":

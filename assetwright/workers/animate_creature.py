@@ -40,6 +40,15 @@ def bone_names(creature: Creature) -> list[str]:
     for i, chain in enumerate(creature.feelers):
         for k, joint in enumerate(chain):
             names[joint] = f"feeler{i + 1}.{k:03d}"
+    if creature.jaw is not None:
+        names[creature.jaw] = "jaw"
+    for wing in creature.wings:
+        side = "L" if wing.side > 0 else "R"
+        for k, joint in enumerate(wing.arm):
+            names[joint] = f"wing.{k:03d}.{side}"
+        for i, finger in enumerate(wing.fingers):
+            for k, joint in enumerate(finger):
+                names[joint] = f"wing_finger{i + 1}.{k:03d}.{side}"
     for leg in creature.legs:
         side = "L" if leg.side > 0 else "R"
         upper = [j for j in (leg.shoulder_blade, *leg.joints[:-1]) if j is not None]
@@ -47,6 +56,9 @@ def bone_names(creature: Creature) -> list[str]:
             names[joint] = f"leg{leg.row + 1}.{k:03d}.{side}"
         for k, joint in enumerate(leg.foot):
             names[joint] = f"foot{leg.row + 1}.{k:03d}.{side}"
+        for i, toe in enumerate(leg.toes):
+            for k, joint in enumerate(toe):
+                names[joint] = f"toe{leg.row + 1}_{i + 1}.{k:03d}.{side}"
     return names
 
 

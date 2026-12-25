@@ -27,7 +27,9 @@ Everything is in `E:/Projects/AI-ML/assetwright/library/<asset>/`. `asset.json` 
   capes or dangling parts, and narrow sleeves: a wide one gets rigged as the hand. Weapons are separate props. A look is optional: `--style`, or words in the subject.
 - **Characters:** add `--clip-set universal-animation-library --clips idle walk ...`. A wrong name lists the right ones. For
   big armour or loose cloth, then run `rig` with the same options plus `--skinning skintokens`.
-- **Creatures** need four or more legs. `mesh_preview.png` shows 0, 90, 180 and 270 degrees, left to right: pass the
+- **Creatures** need four or more legs, or two legs and wings. For wings or a long body add `--wide` to `image`. Ask for
+  an open mouth if it must ever open, and for wings spread clear of the body: only parts that are apart in the picture
+  can move apart. `mesh_preview.png` shows 0, 90, 180 and 270 degrees, left to right: pass the
   angle that shows the face as `--heading`. They get no animation until you write `library/<asset>/clips.py`; read
   `assetwright/clip_tools.py` for how, and only then. Editing it and rerunning `creature` takes under a minute or two.
 - **A bad mesh:** `make --seed 2`. A bad creature skeleton: `creature --seed 2`. Steps that are still valid are kept.

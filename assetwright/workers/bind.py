@@ -58,7 +58,29 @@ def load_mesh(path: Path) -> bpy.types.Object:
     for other in [o for o in bpy.data.objects if o is not mesh]:
         bpy.data.objects.remove(other)
     mesh.name = mesh.data.name = "body"
+    shade_smooth(mesh.data)
     return mesh
+
+
+def shade_smooth(mesh: bpy.types.Mesh) -> None:
+    """TRELLIS writes flat-shaded faces, with the surface cut along every texture seam. Average the
+    normals by position, so that neither the faces nor the seams show."""
+    corners, faces = len(mesh.loops), len(mesh.polygons)
+    points, vertex = np.empty(len(mesh.vertices) * 3), np.empty(corners, dtype=np.int32)
+    normals, areas, sizes = np.empty(faces * 3), np.empty(faces), np.empty(faces, dtype=np.int32)
+    mesh.vertices.foreach_get("co", points)
+    mesh.loops.foreach_get("vertex_index", vertex)
+    mesh.polygons.foreach_get("normal", normals)
+    mesh.polygons.foreach_get("area", areas)
+    mesh.polygons.foreach_get("loop_total", sizes)
+    points = points.reshape(-1, 3)
+    grid = (points / (1e-5 * max(np.ptp(points), 1e-9))).round().astype(np.int64)
+    place = np.unique(grid, axis=0, return_inverse=True)[1].ravel()[vertex]
+    total = np.zeros((place.max() + 1, 3))
+    np.add.at(total, place, np.repeat(normals.reshape(-1, 3) * areas[:, None], sizes, axis=0))
+    total /= np.maximum(np.linalg.norm(total, axis=1, keepdims=True), 1e-12)
+    mesh.polygons.foreach_set("use_smooth", np.ones(faces, dtype=bool))
+    mesh.normals_split_custom_set(total[place].tolist())
 
 
 def build_armature(heads: np.ndarray, tails: np.ndarray, fingers: bool) -> bpy.types.Object:

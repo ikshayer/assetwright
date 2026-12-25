@@ -2,7 +2,7 @@
 
 Generates 3D assets and sounds for games on your own PC. Describe a prop or a character, or bring a picture,
 and get a textured mesh. Characters also get a skeleton, skinning and animation clips. Output is GLB
-and FBX, so it is not tied to an engine. Creatures with four or more legs get their own skeleton and clips.
+and FBX, so it is not tied to an engine. Creatures with four or more legs, or two legs and wings, get their own skeleton and clips.
 
 ```mermaid
 flowchart LR
