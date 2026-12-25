@@ -1,0 +1,26 @@
+# An optional look. Nothing uses it unless a request names it.
+
+title = "First-person dark fantasy dungeon crawler"
+
+# Appended to the image prompt.
+prompt = """gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable \
+silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth"""
+
+# For whoever is art-directing; not sent to any model.
+notes = """
+Inspired by Dark and Darker and OSR tabletop dungeons: harsh, physical, lived-in. Avoid glossy
+photorealism, clean sci-fi surfaces and bright cartoon proportions.
+
+Palette: warm orange and amber from torches, braziers and fire against slate blue, muted grey and
+black; sickly green or purple for the arcane. That is scene lighting: keep it out of reference
+images, because the mesh model bakes lighting into the texture.
+
+Materials: cracked damp stone, rusted iron, tarnished brass, dry bone, rotting wood, coarse cloth.
+
+Characters: skeletons, goblins, cultists, golems and similar. Segmented armour and robes read well
+and rig cleanly. Thin limbs, dangling chains and long capes do not. Weapons, staves and shields
+are separate props.
+
+Sound: heavy and directional. Clanking plate, rattling bone, scraping stone, crackling torches,
+sharp resonant chimes or hums for spells and attack warnings.
+"""

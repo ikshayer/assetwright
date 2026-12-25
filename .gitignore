@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Paths on this PC; copy machine.example.toml to start
+machine.toml
+
+# Generated assets and run logs
+library/
+.pytest_tmp/

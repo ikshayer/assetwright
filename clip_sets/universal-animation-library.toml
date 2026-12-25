@@ -1,0 +1,154 @@
+# Free pack from https://opengameart.org/content/universal-animation-library
+# zip sha256 18ff1a7215f4852b320203e8aaf02a1578b5c8eef9027fbaedfcedc7b85a3ac2
+title = "Universal Animation Library, Standard (Quaternius)"
+licence = "CC0-1.0"
+file = "ual1/AnimationLibrary_Godot_Standard.glb"   # inside the machine.toml clips folder
+
+[bones]   # our bone = the clip file's bone
+"hips" = "DEF-hips"
+"spine.001" = "DEF-spine.001"
+"spine.002" = "DEF-spine.002"
+"spine.003" = "DEF-spine.003"
+"neck" = "DEF-neck"
+"head" = "DEF-head"
+"shoulder.L" = "DEF-shoulder.L"
+"upper_arm.L" = "DEF-upper_arm.L"
+"forearm.L" = "DEF-forearm.L"
+"hand.L" = "DEF-hand.L"
+"thumb.01.L" = "DEF-thumb.01.L"
+"thumb.02.L" = "DEF-thumb.02.L"
+"thumb.03.L" = "DEF-thumb.03.L"
+"index.01.L" = "DEF-f_index.01.L"
+"index.02.L" = "DEF-f_index.02.L"
+"index.03.L" = "DEF-f_index.03.L"
+"middle.01.L" = "DEF-f_middle.01.L"
+"middle.02.L" = "DEF-f_middle.02.L"
+"middle.03.L" = "DEF-f_middle.03.L"
+"ring.01.L" = "DEF-f_ring.01.L"
+"ring.02.L" = "DEF-f_ring.02.L"
+"ring.03.L" = "DEF-f_ring.03.L"
+"pinky.01.L" = "DEF-f_pinky.01.L"
+"pinky.02.L" = "DEF-f_pinky.02.L"
+"pinky.03.L" = "DEF-f_pinky.03.L"
+"shoulder.R" = "DEF-shoulder.R"
+"upper_arm.R" = "DEF-upper_arm.R"
+"forearm.R" = "DEF-forearm.R"
+"hand.R" = "DEF-hand.R"
+"thumb.01.R" = "DEF-thumb.01.R"
+"thumb.02.R" = "DEF-thumb.02.R"
+"thumb.03.R" = "DEF-thumb.03.R"
+"index.01.R" = "DEF-f_index.01.R"
+"index.02.R" = "DEF-f_index.02.R"
+"index.03.R" = "DEF-f_index.03.R"
+"middle.01.R" = "DEF-f_middle.01.R"
+"middle.02.R" = "DEF-f_middle.02.R"
+"middle.03.R" = "DEF-f_middle.03.R"
+"ring.01.R" = "DEF-f_ring.01.R"
+"ring.02.R" = "DEF-f_ring.02.R"
+"ring.03.R" = "DEF-f_ring.03.R"
+"pinky.01.R" = "DEF-f_pinky.01.R"
+"pinky.02.R" = "DEF-f_pinky.02.R"
+"pinky.03.R" = "DEF-f_pinky.03.R"
+"thigh.L" = "DEF-thigh.L"
+"shin.L" = "DEF-shin.L"
+"foot.L" = "DEF-foot.L"
+"toe.L" = "DEF-toe.L"
+"thigh.R" = "DEF-thigh.R"
+"shin.R" = "DEF-shin.R"
+"foot.R" = "DEF-foot.R"
+"toe.R" = "DEF-toe.R"
+
+[[clips]]
+name = "idle"
+action = "Idle_Loop"
+loop = true
+
+[[clips]]
+name = "idle_torch"
+action = "Idle_Torch_Loop"
+loop = true
+
+[[clips]]
+name = "walk"
+action = "Walk_Loop"
+loop = true
+
+[[clips]]
+name = "jog"
+action = "Jog_Fwd_Loop"
+loop = true
+
+[[clips]]
+name = "sprint"
+action = "Sprint_Loop"
+loop = true
+
+[[clips]]
+name = "crouch_idle"
+action = "Crouch_Idle_Loop"
+loop = true
+
+[[clips]]
+name = "crouch_walk"
+action = "Crouch_Fwd_Loop"
+loop = true
+
+[[clips]]
+name = "sword_idle"
+action = "Sword_Idle"
+loop = true
+
+[[clips]]
+name = "sword_attack"
+action = "Sword_Attack"
+loop = false
+
+[[clips]]
+name = "punch"
+action = "Punch_Cross"
+loop = false
+
+[[clips]]
+name = "spell_enter"
+action = "Spell_Simple_Enter"
+loop = false
+
+[[clips]]
+name = "spell_idle"
+action = "Spell_Simple_Idle_Loop"
+loop = true
+
+[[clips]]
+name = "spell_shoot"
+action = "Spell_Simple_Shoot"
+loop = false
+
+[[clips]]
+name = "spell_exit"
+action = "Spell_Simple_Exit"
+loop = false
+
+[[clips]]
+name = "hit_chest"
+action = "Hit_Chest"
+loop = false
+
+[[clips]]
+name = "hit_head"
+action = "Hit_Head"
+loop = false
+
+[[clips]]
+name = "death"
+action = "Death01"
+loop = false
+
+[[clips]]
+name = "roll"
+action = "Roll"
+loop = false
+
+[[clips]]
+name = "interact"
+action = "Interact"
+loop = false

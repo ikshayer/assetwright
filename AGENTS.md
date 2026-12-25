@@ -1,0 +1,51 @@
+# Assetwright
+
+Generates game-ready 3D assets on this PC: props, rigged humanoids and creatures, and animation clips.
+This file is for any agent working on the code. `README.md` covers use.
+
+## What matters
+
+- **Engine-neutral.** Output is GLB and FBX in metres, feet on the ground, facing forward, with
+  one standard skeleton for humanoids (`assetwright/skeleton.py`); a creature's is its own. Do not add engine-specific behaviour to a stage.
+- **Styles are optional.** A look lives in `assetwright/styles/*.toml` and applies only when a
+  request names it. Never put style words into a default prompt, a budget or a check.
+- **No built-in animations.** A creature's clips are asset content: `library/<asset>/clips.py`. Read one only when
+  working on that creature, and never move one into the package.
+- **Every stage stands alone.** It reads files from the asset folder, writes files back, and records
+  settings, model licences and hashes in `asset.json`. Any stage can be rerun; that marks the
+  later ones as out of date. A picture made elsewhere can start the chain.
+- **Look at the result before running the next stage.** Previews exist for that. A passing
+  number does not mean the asset looks right.
+- **Record licences, including awkward ones.** If a component restricts commercial use, say so in
+  its entry in `tools.py`, which `asset.json` copies.
+
+## Code map
+
+| File | Owns |
+|---|---|
+| `pipeline.py` | the stages, in order |
+| `cli.py` | command line |
+| `tools.py` | every tool used: what it does, which command, licence |
+| `prompts.py`, `styles/` | reference-image prompts; optional looks |
+| `graphs.py`, `comfy.py` | ComfyUI graphs; running a private ComfyUI for one job |
+| `skeleton.py` | bone names and hierarchy, shared by every rig and clip |
+| `creature_motion.py` | finds a creature's legs, spine, head and tail; poses them (numpy only) |
+| `clip_tools.py` | what a creature's own `clips.py` is written with: tracks, steps, settling |
+| `workers/` | scripts that run in another interpreter (rig environment or Blender) |
+| `clip_sets/` | which clips an animation file has and how its bones map to ours |
+| `library.py`, `process.py`, `config.py` | asset records, child processes, paths on this PC |
+
+## This PC
+
+- 12 GB GPU: run one model at a time. Every stage starts its model, uses it and exits.
+- The ComfyUI, TRELLIS, Make-It-Animatable and SkinTokens folders in `machine.toml` belong to other tools or
+  upstream projects. Never install into them or edit them.
+- Blender is 5.2, engine id `BLENDER_EEVEE`.
+
+Measured results and dead ends are in `docs/FINDINGS.md`. Add to it when a run teaches something.
+
+## Checks
+
+`.venv/Scripts/ruff check .` and `.venv/Scripts/python -m pytest` need no GPU. Changes to a worker
+or graph also need a real run, because the tests cannot see those. Judge a clip from frames 1 to 3 apart around its
+fast moments and from the film: stretch numbers miss a paw that rolls over or a tail that cuts through the body.
