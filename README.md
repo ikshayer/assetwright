@@ -60,7 +60,7 @@ creature, so copy it only to one with a similar body. `creature` runs this file 
 - **Busy PC:** a step waits, and says so, until enough GPU and system memory is free.
 
 For a character that rigs well, ask for an A-pose with empty hands and a clear gap between arms and
-body. Make weapons and shields as separate props.
+body, and narrow sleeves: hanging ones can be mistaken for hands. Make weapons and shields as separate props.
 
 ### Sounds
 

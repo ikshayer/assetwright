@@ -24,7 +24,7 @@ Everything is in `E:/Projects/AI-ML/assetwright/library/<asset>/`. `asset.json` 
 ## What to know
 
 - **Pictures:** describe the thing itself; the tool adds pose, view and background. Characters: empty hands, chunky limbs, no
-  capes or dangling parts. Weapons are separate props. A look is optional: `--style`, or words in the subject.
+  capes or dangling parts, and narrow sleeves: a wide one gets rigged as the hand. Weapons are separate props. A look is optional: `--style`, or words in the subject.
 - **Characters:** add `--clip-set universal-animation-library --clips idle walk ...`. A wrong name lists the right ones. For
   big armour or loose cloth, then run `rig` with the same options plus `--skinning skintokens`.
 - **Creatures** need four or more legs. `mesh_preview.png` shows 0, 90, 180 and 270 degrees, left to right: pass the
