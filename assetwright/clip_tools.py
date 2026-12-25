@@ -31,8 +31,6 @@ import numpy as np
 
 from assetwright.creature_motion import Creature, LegGoal, Pose, trail, turn
 
-FPS = 30
-
 
 def _back(t: float) -> float:
     return 1 + 2.9 * (t - 1) ** 3 + 1.9 * (t - 1) ** 2

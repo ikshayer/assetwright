@@ -38,6 +38,9 @@ def build_parser() -> argparse.ArgumentParser:
     mesh.add_argument("--detail", choices=list(MESH_DETAIL), default="medium")
     mesh.add_argument("--seed", type=int, default=1)
 
+    prop = command("prop", "give a mesh its real size and export it, standing on the floor")
+    prop.add_argument("--height", type=float, required=True, help="metres")
+
     rig = command("rig", "add a humanoid skeleton, skinning and animation clips")
     rig.add_argument("--height", type=float, default=1.8, help="metres")
     rig.add_argument("--no-fingers", action="store_true", help="rig each hand as one piece")
@@ -59,6 +62,15 @@ def build_parser() -> argparse.ArgumentParser:
     creature.add_argument("--seed", type=int, default=1, help="another seed gives another skeleton")
     creature.add_argument("--clips", nargs="*", default=[], help="clip names; all of them if omitted")
 
+    make = command("make", "turn an approved picture into a finished asset: cutout, mesh, then prop, "
+                   "rig or creature, whichever the picture was made for. Up-to-date steps are kept")
+    make.add_argument("--height", type=float, required=True, help="metres")
+    make.add_argument("--detail", choices=list(MESH_DETAIL), default="medium")
+    make.add_argument("--seed", type=int, default=1, help="another seed gives another mesh")
+    make.add_argument("--clip-set", choices=pipeline.available_clip_sets(), help="for a character")
+    make.add_argument("--clips", nargs="*", default=[], help="clip names; all of them if omitted")
+    make.add_argument("--heading", type=float, default=0, help="for a creature; see `creature --help`")
+
     video = command("video", "film the rigged character playing its clips")
     video.add_argument("--clips", nargs="*", default=[], help="clip names; all of them if omitted")
     video.add_argument("--size", type=int, default=1080, help="width and height in pixels")
@@ -78,6 +90,8 @@ def run(args: argparse.Namespace) -> Path | str:
     """The file a stage made, or the text to print."""
     if args.command == "tools":
         return tools.report()
+    if args.command == "make":
+        return make_asset(args)
     unused = () if getattr(args, "skinning", None) == "skintokens" else (tools.SKINTOKENS,)
     if args.command == "image" and args.file:
         machine = load_machine(set())
@@ -89,13 +103,15 @@ def run(args: argparse.Namespace) -> Path | str:
         if args.file:
             if not args.licence:
                 raise AssetError("--file needs --licence, for example 'own work' or 'CC0'")
-            return pipeline.use_image(asset, args.file, licence=args.licence)
+            return pipeline.use_image(asset, args.file, kind=args.kind, licence=args.licence)
         return pipeline.make_image(machine, asset, args.subject, kind=args.kind, style=args.style,
                                    seed=args.seed)
     if args.command == "cutout":
         return pipeline.cut_out(machine, asset)
     if args.command == "mesh":
         return pipeline.make_mesh(machine, asset, detail=args.detail, seed=args.seed)
+    if args.command == "prop":
+        return pipeline.finish_prop(machine, asset, height_m=args.height)
     if args.command == "creature":
         return pipeline.rig_creature(machine, asset, heading=args.heading, height_m=args.height,
                                      seed=args.seed, clips=args.clips)
@@ -107,6 +123,29 @@ def run(args: argparse.Namespace) -> Path | str:
     return pipeline.rig(machine, asset, height_m=args.height, fingers=not args.no_fingers,
                         clip_set=args.clip_set, clips=args.clips, skinning=args.skinning,
                         seed=args.seed)
+
+
+def make_asset(args: argparse.Namespace) -> str:
+    asset = Asset(load_machine(set()).library, args.asset)
+    asset.file("image")
+    kind = asset.record["steps"]["image"]["settings"]["kind"]
+    last = {"prop": "prop", "character": "rig", "creature": "creature"}[kind]
+    machine = load_machine(tools.needs("cutout") | tools.needs("mesh") | tools.needs(
+        last, without=(tools.SKINTOKENS,) if last == "rig" else ()))
+    pipeline.choose_clips(machine, args.clip_set, [] if last == "creature" else args.clips)
+
+    def finish() -> Path:
+        if last == "prop":
+            return pipeline.finish_prop(machine, asset, height_m=args.height)
+        if last == "creature":
+            return pipeline.rig_creature(machine, asset, heading=args.heading, height_m=args.height,
+                                         clips=args.clips)
+        return pipeline.rig(machine, asset, height_m=args.height, clip_set=args.clip_set,
+                            clips=args.clips)
+
+    made = pipeline.make(machine, asset, finish, detail=args.detail, seed=args.seed)
+    preview = "prop_preview.png" if last == "prop" else "rig_preview.png"
+    return f"{made}\nlook at {asset.path / preview}"
 
 
 def main() -> None:

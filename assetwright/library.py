@@ -10,8 +10,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-#: Each of these is made from the one before it.
-CHAIN = ("image", "cutout", "mesh", "rig", "video")
+#: What each step is made from.
+MADE_FROM = {"cutout": "image", "mesh": "cutout", "prop": "mesh", "rig": "mesh", "video": "rig"}
 
 
 class AssetError(RuntimeError):
@@ -57,6 +57,13 @@ class Asset:
         folder.mkdir(parents=True)
         return folder
 
+    def current(self, step: str, **settings: Any) -> bool:
+        """Whether a step is done, up to date, and was made with these settings."""
+        entry = self.record["steps"].get(step)
+        return (entry is not None and "outdated_by" not in entry
+                and all((self.path / name).is_file() for name in entry["files"])
+                and all(entry["settings"].get(key) == value for key, value in settings.items()))
+
     def install(self, made: dict[Path, Path]) -> list[Path]:
         """Move finished files (target: source) into place, all or none of them."""
         for target in made:
@@ -77,9 +84,12 @@ class Asset:
         """Record a step. `models` maps each model or source used to its licence."""
         hashes = {f.relative_to(self.path).as_posix(): sha256(f) for f in files}
         record = self.record  # read after the slow hashing, so another step's record is not lost
-        for later in CHAIN[CHAIN.index(step) + 1:] if step in CHAIN else ():
-            if later in record["steps"]:
-                record["steps"][later]["outdated_by"] = step
+        changed = {step}
+        for later, source in MADE_FROM.items():
+            if source in changed:
+                changed.add(later)
+                if later in record["steps"]:
+                    record["steps"][later]["outdated_by"] = step
         record["steps"][step] = {
             "files": hashes,
             "settings": settings,

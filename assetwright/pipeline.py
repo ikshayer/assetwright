@@ -1,4 +1,4 @@
-"""The stages: image -> cutout -> mesh -> rig -> video, and sound. Each one reads and writes files in the asset folder."""
+"""The stages: image -> cutout -> mesh -> prop or rig -> video, and sound. Each one reads and writes files in the asset folder."""
 
 from __future__ import annotations
 
@@ -7,7 +7,9 @@ import re
 import shutil
 import time
 import tomllib
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import nullcontext
 from pathlib import Path
 
 from PIL import Image
@@ -20,10 +22,10 @@ from assetwright.process import run_worker
 from assetwright.prompts import compose_prompt
 from assetwright.resources import wait_for_room
 from assetwright.sheet import contact_sheet
+from assetwright.skeleton import FPS
 
 WORKERS = Path(__file__).parent / "workers"
 CLIP_SETS = REPO / "clip_sets"
-VIDEO_FPS = 30
 # Stable Audio often ends a sound early and pads it with silence; keep a tenth of a second of that.
 TRIM_END = "areverse,silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.1,areverse"
 FILMS_AT_ONCE = 3  # posing the skeleton keeps one CPU core busy per film; the GPU mostly waits
@@ -86,7 +88,7 @@ def make_sound(machine: Machine, asset: Asset, name: str, prompt: str, *, second
     return folder
 
 
-def use_image(asset: Asset, source: Path, *, licence: str) -> Path:
+def use_image(asset: Asset, source: Path, *, kind: str, licence: str) -> Path:
     """Start from the user's own picture instead of a generated one."""
     try:
         with Image.open(source) as picture:
@@ -97,7 +99,7 @@ def use_image(asset: Asset, source: Path, *, licence: str) -> Path:
     target = asset.path / f"image{source.suffix.lower()}"
     shutil.copyfile(source, target)
     asset.finish("image", [target], seconds=0, models={f"supplied image {source.name}": licence},
-                 settings={"supplied": True})
+                 settings={"supplied": True, "kind": kind})
     return target
 
 
@@ -112,27 +114,85 @@ def cut_out(machine: Machine, asset: Asset) -> Path:
     return target
 
 
-def make_mesh(machine: Machine, asset: Asset, *, detail: str = "medium", seed: int = 1) -> Path:
+def _trellis(machine: Machine, work: Path) -> ComfyServer:
+    return ComfyServer(machine.trellis_python, machine.trellis_main, work,
+                       custom_nodes=graphs.TRELLIS_NODES)
+
+
+def make_mesh(machine: Machine, asset: Asset, *, detail: str = "medium", seed: int = 1,
+              server: ComfyServer | None = None) -> Path:
+    """`server` is a TRELLIS server that is already starting; without it, one runs for this mesh."""
     cutout = asset.file("cutout")
     wait_for_room(f"mesh-{detail}")
-    work, started = asset.work("mesh"), time.monotonic()
-    (work / "input").mkdir()
-    shutil.copyfile(cutout, work / "input" / "cutout.png")
-    with ComfyServer(machine.trellis_python, machine.trellis_main, work,
-                     custom_nodes=graphs.TRELLIS_NODES) as server:
-        made = server.run(graphs.mesh_graph(
+    started = time.monotonic()
+    with nullcontext(server) if server else _trellis(machine, asset.work("mesh")) as running:
+        work = running.work
+        shutil.copyfile(cutout, work / "input" / "cutout.png")
+        made = running.run(graphs.mesh_graph(
             "cutout.png", detail=graphs.MESH_DETAIL[detail], seed=seed))
     meshes = [path for path in made if path.suffix == ".glb"]
     if len(meshes) != 1:
         raise AssetError(f"expected one mesh from TRELLIS, got {[p.name for p in made]}")
-    target = asset.path / "mesh.glb"
-    asset.finish("mesh", asset.install({target: meshes[0]}), seconds=time.monotonic() - started, models=TRELLIS,
+    target, preview = asset.path / "mesh.glb", work / "mesh_preview.png"
+    _prop_worker(machine, meshes[0], work, height_m=None, preview=preview)
+    asset.finish("mesh", asset.install({target: meshes[0], asset.path / preview.name: preview}),
+                 seconds=time.monotonic() - started, models=TRELLIS,
                  settings={"detail": detail, "seed": seed})
     return target
 
 
+def _prop_worker(machine: Machine, mesh: Path, work: Path, *, height_m: float | None,
+                 preview: Path) -> dict:
+    """Pictures from four sides, and with a height the finished files too. Returns its report."""
+    output, job = work / "out", work / "prop.json"
+    job.write_text(json.dumps({"mesh": str(mesh), "output_dir": str(output), "height_m": height_m}),
+                   encoding="utf-8")
+    run_worker([machine.blender, "-b", "--factory-startup", "--python-exit-code", "1",
+                "-P", WORKERS / "prop.py", "--", job], log=work / "prop.log")
+    contact_sheet([("0, 90, 180, 270 degrees", sorted(output.glob("view_*.png")))], preview)
+    return json.loads((output / "report.json").read_text(encoding="utf-8"))
+
+
+def finish_prop(machine: Machine, asset: Asset, *, height_m: float) -> Path:
+    """Real size, standing on the floor, as GLB and FBX."""
+    mesh = asset.file("mesh")
+    wait_for_room("prop")
+    work, started = asset.work("prop"), time.monotonic()
+    preview = work / "prop_preview.png"
+    report = _prop_worker(machine, mesh, work, height_m=height_m, preview=preview)
+    files = asset.install({asset.path / "prop.glb": work / "out" / "prop.glb",
+                           asset.path / "prop.fbx": work / "out" / "prop.fbx",
+                           asset.path / preview.name: preview})
+    asset.finish("prop", files, seconds=time.monotonic() - started, models={},
+                 settings={"height_m": height_m, **report})
+    return files[0]
+
+
+def make(machine: Machine, asset: Asset, finish: Callable[[], Path], *, detail: str = "medium",
+         seed: int = 1) -> Path:
+    """From an approved picture to a finished asset. Steps that are still up to date are kept."""
+    asset.file("image")
+    if not asset.current("mesh", detail=detail, seed=seed):
+        wait_for_room(f"mesh-{detail}")
+        # TRELLIS takes about as long to start as the cutout takes to make.
+        with _trellis(machine, asset.work("mesh")) as server:
+            if not asset.current("cutout"):
+                cut_out(machine, asset)
+            make_mesh(machine, asset, detail=detail, seed=seed, server=server)
+    return finish()
+
+
 def available_clip_sets() -> list[str]:
     return sorted(path.stem for path in CLIP_SETS.glob("*.toml"))
+
+
+def choose_clips(machine: Machine, clip_set: str | None,
+                 clips: list[str]) -> tuple[list[dict], dict[str, str]]:
+    if clip_set:
+        return load_clips(clip_set, clips, machine.clips)
+    if clips:
+        raise AssetError("--clips needs --clip-set, the file they come from")
+    return [], {}
 
 
 def load_clips(name: str, wanted: list[str], clips_dir: Path) -> tuple[list[dict], dict[str, str]]:
@@ -158,10 +218,8 @@ def rig(machine: Machine, asset: Asset, *, height_m: float = 1.8, fingers: bool 
     skintokens = skinning == "skintokens"
     if skintokens and not fingers:
         raise AssetError("--skinning skintokens needs a skeleton with fingers; drop --no-fingers")
-    if clips and not clip_set:
-        raise AssetError("--clips needs --clip-set, the file they come from")
     mesh = asset.file("mesh")
-    chosen, clip_licence = load_clips(clip_set, clips or [], machine.clips) if clip_set else ([], {})
+    chosen, clip_licence = choose_clips(machine, clip_set, clips or [])
     wait_for_room("rig")
     work, started = asset.work("rig"), time.monotonic()
     predicted = work / "rig.npz"
@@ -176,7 +234,7 @@ def rig(machine: Machine, asset: Asset, *, height_m: float = 1.8, fingers: bool 
         skinned = work / "skinned.npz"
         run_worker([machine.creature_python, WORKERS / "predict_rig_skintokens.py",
                     machine.skintokens_source, machine.skintokens_weights, mesh, skinned,
-                    "--skeleton", predicted, "--smooth", "--seed", str(seed)],
+                    "--skeleton", predicted, "--seed", str(seed)],
                    log=work / "skinning.log")
         models, settings = {**MIA, **SKINTOKENS}, {**settings, "seed": seed}
     output = work / "out"
@@ -212,7 +270,7 @@ def rig_creature(machine: Machine, asset: Asset, *, heading: float = 0, height_m
     if not predicted.is_file():
         run_worker([machine.creature_python, WORKERS / "predict_rig_skintokens.py",
                     machine.skintokens_source, machine.skintokens_weights, mesh, work / "rig.npz",
-                    "--any-shape", "--seed", str(seed)], log=work / "predict.log")
+                    "--seed", str(seed)], log=work / "predict.log")
         asset.install({predicted: work / "rig.npz"})
     job.write_text(json.dumps({"mesh": str(mesh), "rig": str(predicted), "heading": heading,
                                "height_m": height_m, "output_dir": str(output),
@@ -255,7 +313,7 @@ def film(machine: Machine, asset: Asset, *, clips: list[str] | None = None, size
 
     def shoot(name: str) -> None:
         job = work / f"film-{name}.json"
-        job.write_text(json.dumps({"output_dir": str(frames), "size": size, "fps": VIDEO_FPS, "clips": [
+        job.write_text(json.dumps({"output_dir": str(frames), "size": size, "fps": FPS, "clips": [
             {"name": name, "loop": available[name]["loop"]}]}), encoding="utf-8")
         run_worker([machine.blender, "-b", "--factory-startup", asset.path / "character.blend", "--python-exit-code", "1",
                     "-P", WORKERS / "film.py", "--", job], log=work / f"film-{name}.log")
@@ -264,11 +322,11 @@ def film(machine: Machine, asset: Asset, *, clips: list[str] | None = None, size
         list(pool.map(shoot, chosen))
     shots = [shot for name in chosen for shot in sorted((frames / name).glob("*.png"))]
     listing = work / "frames.txt"
-    listing.write_text("".join(f"file '{shot.as_posix()}'\nduration {1 / VIDEO_FPS:.6f}\n"
+    listing.write_text("".join(f"file '{shot.as_posix()}'\nduration {1 / FPS:.6f}\n"
                                for shot in shots), encoding="utf-8")
     target, made = asset.path / "animation.mp4", work / "animation.mp4"
     run_worker([machine.ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", listing,
-                "-r", str(VIDEO_FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p",
+                "-r", str(FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p",
                 "-movflags", "+faststart", made], log=work / "encode.log")
     shutil.rmtree(frames)
     asset.finish("video", asset.install({target: made}), seconds=time.monotonic() - started, models={},

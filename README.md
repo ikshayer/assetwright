@@ -10,40 +10,43 @@ flowchart LR
     B --> C["mesh<br/>TRELLIS.2"]
     C --> D["rig<br/>Make-It-Animatable + Blender"]
     E["clip set<br/>e.g. CC0 walk, idle, attack"] --> D
+    C --> P["prop<br/>real size, on the floor"]
     C --> F["creature<br/>SkinTokens, plus its own clips.py if it has one"]
 ```
 
 ## Use
 
+With Claude or Codex, just ask: `skills/assetwright/SKILL.md` tells them how. By hand, make a picture, look at it, then
+make the asset:
+
 ```powershell
-assetwright image  crypt-guard --kind character --subject "a stocky undead guard in rusted plate armour"
-assetwright cutout crypt-guard
-assetwright mesh   crypt-guard
-assetwright rig    crypt-guard --clip-set universal-animation-library --clips idle walk sword_attack
-assetwright video  crypt-guard
+assetwright image crypt-guard --kind character --subject "a stocky undead guard in rusted plate armour"
+assetwright make  crypt-guard --height 1.9 --clip-set universal-animation-library --clips idle walk sword_attack
+assetwright video crypt-guard
 ```
 
-Everything lands in `library/crypt-guard/`. Look at each result before running the next step:
-`image.png`, `cutout.png`, `mesh.glb`, then `character.glb`, `character.fbx`, `character.blend` and
-`rig_preview.png`, which shows the rig in motion. `animation.mp4` plays every clip. `asset.json` records the settings, file hashes and model licences.
+`--kind` is `prop`, `character` or `creature`, and `make` finishes the asset accordingly. Run it again with another
+`--seed`, `--height` or clip and only what changed is made again. Each step is also a command of its own: `cutout`, `mesh`,
+then `prop`, `rig` or `creature`.
+
+Everything lands in `library/crypt-guard/`: `image.png`, `mesh_preview.png` (the model from four sides), then
+`prop.glb` and `.fbx` with `prop_preview.png`, or `character.glb`, `.fbx` and `.blend` with `rig_preview.png`, which
+shows the rig in motion. `asset.json` records the settings, file hashes and model licences.
 
 ### Creatures
 
 ```powershell
-assetwright image    crypt-hound --kind creature --subject "an undead hound with thick legs"
-assetwright cutout   crypt-hound
-assetwright mesh     crypt-hound
-assetwright creature crypt-hound --heading 90
-assetwright video    crypt-hound
+assetwright image crypt-hound --kind creature --subject "an undead hound with thick legs"
+assetwright make  crypt-hound --height 1.0 --heading 90
 ```
 
 A creature gets a skeleton and skinning, and no animation by default. To animate it, put a `clips.py` in its asset
 folder and run `creature` again; `assetwright/clip_tools.py` shows how one is written. It is made for that one
 creature, so copy it only to one with a similar body. `creature` runs this file as a program: only use one you trust. `library/` is not in git, so back these files up.
 
-- **Facing:** `--heading` says where the mesh faces: 0 is towards the front view, 90 is its left. Check `rig_preview.png`:
-  the first picture should show the face.
-- **A poor skeleton:** try another `--seed`; each one gives a different skeleton.
+- **Facing:** `--heading` says where the mesh faces. `mesh_preview.png` shows 0, 90, 180 and 270 degrees, left to right:
+  use the one that shows the face.
+- **A poor skeleton:** try `creature` with another `--seed`; each one gives a different skeleton.
 
 ### Options
 
@@ -52,7 +55,7 @@ creature, so copy it only to one with a similar body. `creature` runs this file 
   copy one to add your own.
 - **Hands:** use `--no-fingers` for mittens or gauntlets, so each hand moves as one piece.
 - **Skinning:** `--skinning skintokens` lets SkinTokens tie a humanoid's mesh to its skeleton instead of
-  Make-It-Animatable. It is better on cloth and raised shoulder plates; the default keeps wide shoulders better.
+  Make-It-Animatable. It is better on cloth and much better on big armour; the default keeps a plain outline better.
   It does not work with `--no-fingers`.
 - **Busy PC:** a step waits, and says so, until enough GPU and system memory is free.
 
@@ -81,7 +84,7 @@ Name the source, the action and the room, and listen to every take. Styles do no
 | Make-It-Animatable | humanoid skeleton and skinning | `rig` | code MIT, weights Apache-2.0; trained partly on Mixamo characters |
 | SkinTokens | skeleton and skinning for any shape | `rig`, `creature` | MIT, with a GPL folder |
 | Stable Audio 3 Medium | sound effects and ambience from words | `sound` | Stability AI Community License: free below USD 1 million yearly revenue, after registering; text encoder under Gemma terms |
-| Blender | binding, clips, export and filming | `rig`, `creature`, `video` | GPL; what you make is yours |
+| Blender | binding, clips, export and pictures | `mesh`, `prop`, `rig`, `creature`, `video` | GPL; what you make is yours |
 | Universal Animation Library | humanoid clips (Quaternius) | `rig` | CC0 |
 | ffmpeg | writes films and sound files | `video`, `sound` | LGPL or GPL, depending on the build |
 

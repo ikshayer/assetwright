@@ -3,7 +3,7 @@
 Runs inside Blender:
     blender -b --factory-startup --python-exit-code 1 -P animate_creature.py -- <job.json>
 
-job.json: mesh, rig (an --any-shape npz), heading (where the mesh faces, 0 is -Y, 90 is +X),
+job.json: mesh, rig (from predict_rig_skintokens.py), heading (where the mesh faces, 0 is -Y, 90 is +X),
 height_m, output_dir, clip_file (the creature's clips.py, or null for none), clips (names, or null for all)
 """
 
@@ -20,8 +20,9 @@ from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from assetwright.clip_tools import FPS, Clip, load_clips
+from assetwright.clip_tools import Clip, load_clips
 from assetwright.creature_motion import Creature, Pose, load_creature
+from assetwright.skeleton import FPS
 from assetwright.workers import bind
 
 ROOT = "root"  # carries the whole body: travel, tilt, squash and stretch

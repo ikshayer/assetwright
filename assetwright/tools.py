@@ -46,16 +46,16 @@ SKINTOKENS = Tool(
     needs=("creature_python", "skintokens_source", "skintokens_weights"),
     why="MIT, but its Michelangelo folder is GPL")
 BLENDER = Tool(
-    "Blender", "binding, clips, export and filming", ("rig", "creature", "video"),
+    "Blender", "binding, clips, export and pictures", ("mesh", "prop", "rig", "creature", "video"),
     {"Blender": "GPL (what you make with it is yours)"}, "yes", needs=("blender",))
 STABLE_AUDIO = Tool(
-    "Stable Audio 3 Medium", "sound effects and ambience from words", ("sound",),
+    "Stable Audio 3 Medium", "sound effects and ambience", ("sound",),
     {"Stable Audio 3 Medium": "Stability AI Community License",
      "T5Gemma text encoder": "Gemma Terms of Use"},
     "check", needs=("comfy_python", "comfy_main", "sound_weights"),
     why="free below USD 1 million yearly revenue, after registering with Stability AI")
 QUATERNIUS = Tool(
-    "Universal Animation Library", "humanoid animation clips (Quaternius)", ("rig",),
+    "Universal Animation Library", "humanoid clips (Quaternius)", ("rig",),
     {"Universal Animation Library": "CC0"}, "yes", needs=("clips",))
 FFMPEG = Tool(
     "ffmpeg", "writes films and sound files", ("video", "sound"),

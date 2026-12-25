@@ -7,6 +7,7 @@ No imports beyond the standard library, so Blender and the workers can load it t
 
 from __future__ import annotations
 
+FPS = 30  # of every clip and film
 _FINGERS = ("Thumb", "Index", "Middle", "Ring", "Pinky")
 
 

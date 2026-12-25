@@ -28,7 +28,10 @@ def _free_port() -> int:
 
 
 class ComfyServer:
-    """Context manager around one ComfyUI process whose files all live in `work`."""
+    """Context manager around one ComfyUI process whose files all live in `work`.
+
+    Entering only starts it; `run` waits until it is up, so other work can go on meanwhile.
+    """
 
     def __init__(self, python: Path, main: Path, work: Path, *,
                  models: dict[str, Path] | None = None, custom_nodes: Sequence[str] = ()) -> None:
@@ -75,16 +78,10 @@ class ComfyServer:
                     self._command(), stdout=stream, stderr=subprocess.STDOUT,
                     stdin=subprocess.DEVNULL, env=env, cwd=self._main.parent)
             self._job.add(self._child)
-            while True:
-                self._check_alive()
-                try:
-                    self._get("/system_stats")
-                    return self
-                except (urllib.error.URLError, OSError):
-                    time.sleep(0.5)
         except BaseException:
             self.__exit__()
             raise
+        return self
 
     def __exit__(self, *_exc: object) -> None:
         if self._job is not None:
@@ -92,6 +89,15 @@ class ComfyServer:
             self._job = None
         if self._child is not None:
             self._child.wait()
+
+    def _wait_until_up(self) -> None:
+        while True:
+            self._check_alive()
+            try:
+                self._get("/system_stats")
+                return
+            except (urllib.error.URLError, OSError):
+                time.sleep(0.5)
 
     def _check_alive(self) -> None:
         if self._child is not None and self._child.poll() is not None:
@@ -104,6 +110,7 @@ class ComfyServer:
 
     def run(self, graph: dict[str, dict]) -> list[Path]:
         """Queue one graph, wait for it, and return the files it wrote."""
+        self._wait_until_up()
         body = json.dumps({"prompt": graph, "client_id": uuid.uuid4().hex}).encode()
         request = urllib.request.Request(
             f"http://127.0.0.1:{self.port}/prompt", data=body,

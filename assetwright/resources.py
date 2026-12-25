@@ -33,6 +33,7 @@ NEEDS = {
     "rig": Room(vram=5.0, memory=5.0),
     "creature": Room(vram=4.5, memory=5.0),
     "video": Room(vram=2.0, memory=3.0),
+    "prop": Room(vram=1.5, memory=3.0),
     "sound": Room(vram=6.5, memory=6.0),
 }
 
@@ -70,8 +71,9 @@ def take_turn(say: Callable[[str], None], name: str = "assetwright-stage") -> No
     so jobs started together would all see an empty GPU.
     """
     timed_out, waiting = 0x102, False
+    # Windows serves waiters in order, but each new wait joins the end, so wait long once in line.
     while (state := ctypes.windll.kernel32.WaitForSingleObject(
-            ctypes.c_void_p(_mutex(name)), 1000)) == timed_out:
+            ctypes.c_void_p(_mutex(name)), 20_000 if waiting else 500)) == timed_out:
         if not waiting:
             say("waiting for another assetwright job to finish")
             waiting = True

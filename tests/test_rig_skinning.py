@@ -62,7 +62,6 @@ def test_skintokens_skins_the_predicted_skeleton_and_binds_that(run):
     (command,) = skintokens_calls(seen)
     skeleton_file = command[command.index("--skeleton") + 1]
     assert skeleton_file.endswith("rig.npz")
-    assert "--smooth" in command
     assert command[command.index("--seed") + 1] == "7"
     assert seen.bound != skeleton_file
     assert seen.bound in command

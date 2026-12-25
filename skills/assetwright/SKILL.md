@@ -1,0 +1,42 @@
+---
+name: assetwright
+description: Make game assets on this PC with the assetwright command line tool - textured 3D props, rigged and animated humanoids and creatures (GLB, FBX), sound effects. Use when the user asks for a 3D model, character, creature, prop, rig, game animation or game sound.
+---
+
+# Assetwright
+
+Run `E:/Projects/AI-ML/assetwright/.venv/Scripts/assetwright <command>`. Each command prints the file it made. You never need to read
+the tool's code; `<command> --help` has every option.
+
+## Order of work
+
+1. **Brief.** Read `library/<asset>/brief.md` if it exists. For a new asset, write one of at most ten lines: what it is
+   for, height in metres, look, moves, sounds, and what the user decided. Update it when they decide more. Ask only about what
+   changes the result and cannot be guessed.
+2. **Picture.** `assetwright image <asset> --kind prop|character|creature --subject "..."`, about 2 minutes. Look at
+   `image.png`, then show it to the user and wait for a yes: everything after copies its mistakes and takes longer.
+3. **Asset.** `assetwright make <asset> --height <metres>`, about 5 to 10 minutes. Look at the preview it names, and at
+   `mesh_preview.png` if the shape is wrong.
+4. **Report** the file paths and any fault you see. Do not call it good because the command succeeded.
+
+Everything is in `E:/Projects/AI-ML/assetwright/library/<asset>/`. `asset.json` records steps, settings and licences.
+
+## What to know
+
+- **Pictures:** describe the thing itself; the tool adds pose, view and background. Characters: empty hands, chunky limbs, no
+  capes or dangling parts. Weapons are separate props. A look is optional: `--style`, or words in the subject.
+- **Characters:** add `--clip-set universal-animation-library --clips idle walk ...`. A wrong name lists the right ones. For
+  big armour or loose cloth, then run `rig` with the same options plus `--skinning skintokens`.
+- **Creatures** need four or more legs. `mesh_preview.png` shows 0, 90, 180 and 270 degrees, left to right: pass the
+  angle that shows the face as `--heading`. They get no animation until you write `library/<asset>/clips.py`; read
+  `assetwright/clip_tools.py` for how, and only then. Editing it and rerunning `creature` takes under a minute or two.
+- **A bad mesh:** `make --seed 2`. A bad creature skeleton: `creature --seed 2`. Steps that are still valid are kept.
+- **Sounds:** `assetwright sound <asset> <name> --prompt "..."` makes three takes. Say that you cannot hear them.
+- **Film:** `assetwright video <asset>` takes 3 to 5 minutes; make it for the user, not to check your own work.
+- **Selling:** `assetwright tools` lists licences. Meshes are not cleared for commercial use yet; say so if it matters.
+
+## Saving time and tokens
+
+- Run one command at a time, in the background, and wait for it to finish instead of polling. They queue by themselves.
+- Read a log in `work/` only when a command fails, and only its end.
+- Open one preview per step, not every file.

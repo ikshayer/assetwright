@@ -35,7 +35,7 @@ def write_machine(folder, missing=()):
 
 def cli_commands():
     subparsers = cli.build_parser()._subparsers._group_actions[0]
-    return set(subparsers.choices) - {"tools"}
+    return set(subparsers.choices) - {"tools", "make"}
 
 
 def status(text, name):

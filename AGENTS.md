@@ -25,10 +25,12 @@ This file is for any agent working on the code. `README.md` covers use.
 |---|---|
 | `pipeline.py` | the stages, in order |
 | `cli.py` | command line |
+| `skills/assetwright/` | how an AI uses the tool; linked into Claude's and Codex's skill folders |
 | `tools.py` | every tool used: what it does, which command, licence |
 | `prompts.py`, `styles/` | reference-image prompts; optional looks |
 | `graphs.py`, `comfy.py` | ComfyUI graphs; running a private ComfyUI for one job |
 | `skeleton.py` | bone names and hierarchy, shared by every rig and clip |
+| `skinning.py` | repairs predicted skin weights (numpy only) |
 | `creature_motion.py` | finds a creature's legs, spine, head and tail; poses them (numpy only) |
 | `clip_tools.py` | what a creature's own `clips.py` is written with: tracks, steps, settling |
 | `workers/` | scripts that run in another interpreter (rig environment or Blender) |

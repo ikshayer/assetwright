@@ -22,8 +22,8 @@ from mathutils.kdtree import KDTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from assetwright import skeleton
+from assetwright.skeleton import FPS
 
-FPS = 30
 LEG = ("thigh.L", "shin.L", "foot.L")
 
 
@@ -263,7 +263,7 @@ def setup_render(height: float) -> bpy.types.Object:
     scene.world = bpy.data.worlds.new("preview")
     scene.world.use_nodes = True
     scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0.35, 0.36, 0.38, 1)
-    for energy, turn in ((3.0, (50, 0, 30)), (1.5, (60, 0, -120))):
+    for energy, turn in ((7.0, (50, 0, 30)), (3.5, (60, 0, -120))):
         sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
         sun.data.energy = energy
         sun.rotation_euler = [math.radians(a) for a in turn]
@@ -276,9 +276,21 @@ def setup_render(height: float) -> bpy.types.Object:
     return camera
 
 
-def shoot(camera: bpy.types.Object, height: float, yaw: float, path: Path) -> None:
+def middle(mesh: bpy.types.Object) -> tuple[float, float]:
+    """Where a posed mesh is on the floor, so a body that has fallen over stays in the picture."""
+    posed = mesh.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    points = np.empty(len(posed.data.vertices) * 3, dtype=np.float32)
+    posed.data.vertices.foreach_get("co", points)
+    points = points.reshape(-1, 3)
+    x, y, _ = mesh.matrix_world @ Vector(((points.min(axis=0) + points.max(axis=0)) / 2).tolist())
+    return x, y
+
+
+def shoot(camera: bpy.types.Object, height: float, yaw: float, path: Path,
+          at: tuple[float, float] = (0, 0)) -> None:
     angle = math.radians(yaw)
-    camera.location = (4 * height * math.sin(angle), -4 * height * math.cos(angle), height * 0.5)
+    camera.location = (at[0] + 4 * height * math.sin(angle),
+                       at[1] - 4 * height * math.cos(angle), height * 0.5)
     camera.rotation_euler = (math.pi / 2, 0, angle)
     bpy.context.scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
@@ -366,6 +378,7 @@ def main() -> None:
     for track in list(armature.animation_data.nla_tracks):
         armature.animation_data.nla_tracks.remove(track)
     camera = setup_render(job["height_m"])
+    bpy.context.scene.render.resolution_y = bpy.context.scene.render.resolution_x
     report: dict = {"vertices": len(mesh.data.vertices), "faces": len(mesh.data.polygons),
                     "bones": len(armature.data.bones),
                     "turned_degrees": round(math.degrees(turn), 1), "clips": {}}
@@ -382,7 +395,8 @@ def main() -> None:
             worst_frame = {k: max(v, worst_frame.get(k, 0)) for k, v in stretch.items()}
         for i, frame in enumerate(sorted(shots)):
             bpy.context.scene.frame_set(frame)
-            shoot(camera, job["height_m"], 30, previews / f"{clip['name']}_{i}.png")
+            shoot(camera, job["height_m"], 30, previews / f"{clip['name']}_{i}.png",
+                  middle(mesh))
         report["clips"][clip["name"]] = {
             "frames": length + 1, "fps": FPS, "loop": clip.get("loop", False), **worst_frame}
     (out / "rig_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")

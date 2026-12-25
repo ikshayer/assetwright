@@ -14,9 +14,9 @@ def workers(tmp_path, monkeypatch):
     ran = []
 
     def run(command, *, log):
-        if "--any-shape" in command:
+        if "--seed" in command:
             ran.append("skeleton")
-            command[command.index("--any-shape") - 1].write_bytes(b"rig")
+            command[command.index("--seed") - 1].write_bytes(b"rig")
             return
         job = json.loads(Path(command[-1]).read_text(encoding="utf-8"))
         ran.append(job)

@@ -37,3 +37,15 @@ def test_nothing_is_replaced_when_one_file_is_in_use(tmp_path, monkeypatch):
     old[1].chmod(0o666)
     asset.install(dict(zip(old, new, strict=True)))
     assert [path.read_text() for path in old] == ["x", "y"]
+
+
+def test_a_step_is_current_only_with_the_same_settings_and_files(tmp_path):
+    asset = Asset(tmp_path, "guard")
+    assert not asset.current("mesh")
+    finish(asset, "mesh")
+    assert asset.current("mesh")
+    assert not asset.current("mesh", seed=2)
+    finish(asset, "prop")
+    assert asset.current("mesh")  # a prop is made from the mesh, not the other way round
+    (asset.path / "mesh.bin").unlink()
+    assert not asset.current("mesh")
