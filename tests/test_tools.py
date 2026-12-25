@@ -40,7 +40,7 @@ def cli_commands():
 
 def status(text, name):
     line = next(line for line in text.splitlines() if line.startswith(name + "  "))
-    return next(word for word in ("ready", "missing", "experiment") if f"  {word}  " in line)
+    return next(word for word in ("ready", "missing") if f"  {word}  " in line)
 
 
 def test_every_command_has_a_tool_and_every_tool_command_exists():
@@ -68,7 +68,6 @@ def test_a_missing_path_shows_as_missing(tmp_path):
     text = tools.report(path)
     assert status(text, "Make-It-Animatable") == "missing"
     assert status(text, "SkinTokens") == "ready"
-    assert status(text, "AniGen") == "experiment"
 
 
 def test_tools_command_without_machine_toml(tmp_path, monkeypatch):

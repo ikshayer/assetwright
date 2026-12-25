@@ -84,8 +84,6 @@ Name the source, the action and the room, and listen to every take. Styles do no
 | Blender | binding, clips, export and filming | `rig`, `creature`, `video` | GPL; what you make is yours |
 | Universal Animation Library | humanoid clips (Quaternius) | `rig` | CC0 |
 | ffmpeg | writes films and sound files | `video`, `sound` | LGPL or GPL, depending on the build |
-| AniGen | picture to rigged mesh in one go | experiment | code MIT; needs nvdiffrast and DSINE, both restrictive |
-| UniMate | animation from a text prompt | experiment | code MIT; weights CC BY-NC 4.0, non-commercial |
 
 ## Install
 

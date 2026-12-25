@@ -36,37 +36,12 @@ huggingface.co/Comfy-Org/stable-audio-3 at `75aad883`:
 On this PC they are hard links to the copies under Shotwright's `_work`: no extra space, and they survive that folder's
 deletion.
 
-## AniGen environment (experiment, no command uses it yet)
-
-`envs/anigen`: Python 3.11, torch 2.8.0+cu128, and upstream's `requirements.txt` (`numpy<2`), plus psutil. nvdiffrast was
-copied from the ComfyUI TRELLIS environment. spconv, FlashAttention and PyTorch3D are replaced by
-`workers/anigen_shims`. Do not run upstream's `app.py`: it serves the model over the network.
-
-```powershell
-envs/anigen/Scripts/python.exe <repo>/assetwright/workers/generate_rigged_anigen.py src/AniGen models/anigen src/hub <cutout.png> <output folder>
-```
-
-## UniMate environments (experiment, no command uses it yet)
-
-`envs/unimate`, Python 3.10: torch 2.8.0 and torchvision 0.23.0 from the cu128 index (upstream pins cu124, which does
-not support RTX 50 cards), then the other pins in its `requirements.txt` except `bpy`, `openai` and `google-genai`.
-`envs/unimate-blender`, Python 3.11: `bpy==4.2.23`, `numpy==1.26.4`, scipy, loguru, tqdm, matplotlib, imageio, pillow,
-einops. Both also need `Motion` from github.com/inbar-2344/Motion at `ac236251`, with `setuptools<81` and
-`--no-build-isolation`.
-
-Set `PYTHONPATH` to `src/UniMate`. Sample from `models/hf`, so that `google/flan-t5-base` is found there and nothing is
-downloaded. Label joints with `--annotate rule` and correct `annotation.json` by hand: the default sends the bone names
-to an online LLM if an API key is set.
-
 ## Source folders (side by side)
 
 | Folder | From | Commit | Licence |
 |---|---|---|---|
 | `src/Make-It-Animatable` | github.com/jasongzy/Make-It-Animatable | `edbe5b8` | MIT |
 | `src/SkinTokens` | github.com/VAST-AI-Research/SkinTokens | `273b691` | MIT |
-| `src/AniGen` | github.com/VAST-AI-Research/AniGen | `c49db3d` | MIT, with restricted parts |
-| `src/hub/hugoycj_DSINE-hub_main` | github.com/hugoycj/DSINE-hub | `a6b7d25` | Imperial College, restrictive |
-| `src/UniMate` | github.com/Friedrich-M/UniMate | `b78c780` | MIT, weights non-commercial |
 | `src/pytorch3d` | github.com/facebookresearch/pytorch3d, tag `V0.7.8` | `75ebeea` | BSD |
 
 Only PyTorch3D's pure-Python `transforms` and `common` are used, so it needs no build. A sparse checkout
@@ -82,14 +57,9 @@ of those two folders is enough.
 | `…/joints_coarse.pth` | same | `389e18f9…` |
 | `models/skintokens/experiments/articulation_xl_quantization_256_token_4/grpo_1400.ckpt` | huggingface.co/VAST-AI/SkinTokens at `79736cad` | `f4e4706a…` |
 | `…/skin_vae_2_10_32768/last.ckpt` | same | `4843f49e…` |
-| `models/anigen/ckpts/anigen/ss_flow_solo/ckpts/denoiser.pt` | huggingface.co/VAST-AI/AniGen at `53af954e` | `37aba260…` |
 | `…/ss_dae/ckpts/decoder_final.pt` | same | `6963e719…` |
 | `…/slat_flow_auto/ckpts/denoiser.pt` | same | `7216110a…` |
 | `…/slat_dae/ckpts/decoder_final.pt` | same | `26d2f034…` |
-| `models/anigen/ckpts/dinov2/` (source and `dinov2_vitl14_reg4_pretrain.pth`) | same | `36e4deff…` |
-| `models/anigen/ckpts/dsine/dsine.pt` | same | `629472c6…` |
-| `models/unimate/unimate_uniml3d_f60_v3/` (config, stats, `checkpoint_step_150000.pt`) | huggingface.co/Linzhan/UniMate at `12bbb516` | `f991ddd8…` |
-| `models/hf/google/flan-t5-base/` | huggingface.co/google/flan-t5-base at `7bcac572` | `1dfb70af…` |
 
 ## Clips
 

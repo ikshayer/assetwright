@@ -15,7 +15,7 @@ NVDIFFRAST = "NVIDIA Source Code License, research and evaluation use only"
 class Tool:
     name: str
     does: str
-    commands: tuple[str, ...]  # empty for an experiment
+    commands: tuple[str, ...]
     licences: dict[str, str]  # part -> licence, as recorded in asset.json
     commercial: Literal["yes", "no", "check"]
     needs: tuple[str, ...] = ()  # Machine fields that must exist for it to count as installed
@@ -60,18 +60,8 @@ QUATERNIUS = Tool(
 FFMPEG = Tool(
     "ffmpeg", "writes films and sound files", ("video", "sound"),
     {"ffmpeg": "LGPL or GPL, depending on the build"}, "yes", needs=("ffmpeg",))
-ANIGEN = Tool(
-    "AniGen", "picture to rigged mesh in one go", (),
-    {"AniGen code": "MIT", "nvdiffrast": NVDIFFRAST,
-     "DSINE": "Imperial College, restrictive"},
-    "no", why="code MIT, but it needs nvdiffrast and DSINE, both restrictive")
-UNIMATE = Tool(
-    "UniMate", "animation from a text prompt", (),
-    {"UniMate code": "MIT", "UniMate weights": "CC BY-NC 4.0"},
-    "no", why="code MIT, but the weights are CC BY-NC 4.0 (non-commercial)")
 
-TOOLS = (Z_IMAGE, BIREFNET, TRELLIS, MIA, SKINTOKENS, STABLE_AUDIO, BLENDER, QUATERNIUS, FFMPEG,
-         ANIGEN, UNIMATE)
+TOOLS = (Z_IMAGE, BIREFNET, TRELLIS, MIA, SKINTOKENS, STABLE_AUDIO, BLENDER, QUATERNIUS, FFMPEG)
 
 
 def needs(command: str, *, without: tuple[Tool, ...] = ()) -> set[str]:
@@ -91,11 +81,8 @@ def report(path: Path | None = None) -> str:
 
     rows = [("TOOL", "WHAT IT DOES", "USED BY", "STATUS", "COMMERCIAL")]
     for tool in TOOLS:
-        if not tool.commands:
-            status = "experiment"
-        else:
-            status = "missing" if absent.intersection(tool.needs) else "ready"
-        rows.append((tool.name, tool.does, ", ".join(tool.commands) or "-", status,
+        status = "missing" if absent.intersection(tool.needs) else "ready"
+        rows.append((tool.name, tool.does, ", ".join(tool.commands), status,
                      tool.commercial))
     widths = [max(map(len, column)) for column in zip(*rows, strict=True)]
     lines += ["  ".join(cell.ljust(width) for cell, width in zip(row, widths, strict=True)).rstrip()
