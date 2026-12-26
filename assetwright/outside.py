@@ -53,7 +53,7 @@ def draw(service: str, prompt: str, folder: Path, *, wide: bool = False) -> Path
     if program is None:
         raise WorkerError(f"{tool.name} needs the `{tool.program}` program, installed and signed in")
     request, log, made = folder / "request.md", folder / "worker.log", folder / PICTURE
-    request.write_text(REQUEST.format(shape="landscape, 5:4" if wide else "portrait, 4:5", file=PICTURE,
+    request.write_text(REQUEST.format(shape="landscape, wider than tall" if wide else "portrait, taller than wide", file=PICTURE,
                                       prompt=prompt), encoding="utf-8")
     run_worker(command(program, folder), log=log, stdin=request, cwd=folder, time_limit_s=TIME_LIMIT_S)
     if not made.is_file():

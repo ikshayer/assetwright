@@ -12,7 +12,7 @@ from assetwright.graphs import MESH_DETAIL
 from assetwright.library import Asset, AssetError
 from assetwright.outside import SERVICES
 from assetwright.process import WorkerError
-from assetwright.prompts import KIND_FRAMING, available_styles
+from assetwright.prompts import KIND_FRAMING, PICTURES_ONLY, available_styles
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -140,6 +140,8 @@ def make_asset(args: argparse.Namespace) -> str:
     asset = Asset(load_machine(set()).library, args.asset)
     asset.file("image")
     kind = asset.record["steps"]["image"]["settings"]["kind"]
+    if kind in PICTURES_ONLY:
+        raise AssetError(f"{asset.name} is a picture of kind {kind}, which is used as it is; there is no model to make")
     last = {"prop": "prop", "character": "rig", "creature": "creature"}[kind]
     machine = load_machine(tools.needs("cutout") | tools.needs("mesh") | tools.needs(
         last, without=(tools.SKINTOKENS,) if last == "rig" else ()))

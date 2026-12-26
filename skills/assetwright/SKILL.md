@@ -25,6 +25,10 @@ Everything is in `E:/Projects/AI-ML/assetwright/library/<asset>/`. `asset.json` 
 
 ## What to know
 
+- **Scenes:** `--kind surface` draws a wall or floor texture and `--kind effect` draws fire, webs or smoke on black. They stay
+  pictures: no `make`. Make the big stonework (pillars, arches, rubble) as props too. Generated props in a hall built from
+  plain code look out of place.
+
 - **Who draws:** always Z-Image first; it is free and stays on this PC. The other two send the words to OpenAI or Google
   through the user's own account, so keep private details out of `--subject`, and stop if the user wants
   everything local. No tool is known to be best: judge the picture. Painted dark shadows look good but make lumpy meshes.

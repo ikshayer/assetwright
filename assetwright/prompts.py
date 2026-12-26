@@ -11,7 +11,7 @@ from pathlib import Path
 
 STYLES = Path(__file__).parent / "styles"
 
-#: What mesh generation, and for characters rigging, needs from the reference image.
+#: What the next step needs from the picture: mesh generation, rigging, or a material.
 KIND_FRAMING = {
     "prop": (
         "{subject}. Single object, three-quarter view, whole object in frame, plain light grey "
@@ -29,7 +29,19 @@ KIND_FRAMING = {
         "whole creature in frame, plain light grey studio background, even diffuse light, no cast "
         "shadows"
     ),
+    "surface": (
+        "{subject}. Flat game texture seen exactly straight on, filling the whole frame edge to "
+        "edge, even detail everywhere with no centre of interest, soft even light, no perspective, "
+        "no border, no other objects, no text"
+    ),
+    "effect": (
+        "{subject}. Isolated on a pure black background that fills the rest of the frame, whole "
+        "effect in frame, no other objects, no text"
+    ),
 }
+
+#: Used as they are, as materials or see-through cards.
+PICTURES_ONLY = ("surface", "effect")
 
 
 def available_styles() -> list[str]:

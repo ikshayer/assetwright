@@ -27,7 +27,8 @@ assetwright video crypt-guard
 
 `--kind` is `prop`, `character` or `creature`, and `make` finishes the asset accordingly. Run it again with another
 `--seed`, `--height` or clip and only what changed is made again. Each step is also a command of its own: `cutout`, `mesh`,
-then `prop`, `rig` or `creature`.
+then `prop`, `rig` or `creature`. Two more kinds, `surface` (a wall or floor texture) and `effect` (fire or cobwebs on black), stay
+pictures.
 
 Everything lands in `library/crypt-guard/`: `image.png`, `mesh_preview.png` (the model from four sides), then
 `prop.glb` and `.fbx` with `prop_preview.png`, or `character.glb`, `.fbx` and `.blend` with `rig_preview.png`, which

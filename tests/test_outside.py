@@ -56,6 +56,13 @@ def test_a_failed_drawing_keeps_the_old_picture(service, script, message):
     assert (asset.path / "image.png").read_bytes() == before
 
 
+def test_a_flat_picture_is_not_made_into_a_model(service):
+    _, run = service
+    run(DRAWS, "--kind", "surface")
+    with pytest.raises(AssetError, match="no model to make"):
+        cli.run(cli.build_parser().parse_args(["make", "mace", "--height", "1"]))
+
+
 def test_a_service_that_hangs_is_stopped(service, monkeypatch):
     monkeypatch.setattr(outside, "TIME_LIMIT_S", 1)
     with pytest.raises(WorkerError, match="did not finish in 1 s"):
