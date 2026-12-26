@@ -6,4 +6,5 @@ if 'boxes' in a:
     for n,q in L.items():
         if n=='note' or 'at' not in q: continue
         h,k=H[n]; w={'character':(.62,.36),'creature':(.6,1.5)}.get(k,(h*.9,h*.8)); bpy.ops.mesh.primitive_cube_add(size=1,location=(*q['at'],h/2),rotation=(0,0,math.radians(q['face']))); o=bpy.context.object; o.scale=(*w,h); o.data.materials.append(m)
+if "frame" in a: S.frame_set(int(a[a.index("frame")+1]))
 S.render.image_settings.file_format='PNG'; S.render.filepath=a[0]; bpy.ops.render.render(write_still=True)

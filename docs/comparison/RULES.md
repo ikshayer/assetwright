@@ -26,3 +26,12 @@ its texture; characters moving; a table of time, attempts, triangles, bones and 
 blind sheet with the sides shuffled, so people can choose before they see the key.
 
 **Limits to state:** one model, one PC, one scene and one style. A skilled 3D artist or bought assets are not part of the test.
+
+## Changes after the rules were set
+
+All three were made to the shared stage or the checks, apply to both sides, and came before assetwright's assets were seen in the hall.
+
+1. The light behind the camera was made about three times as strong. The figures were too dark to judge.
+2. Every character is kept with its lowest point on the floor. This mostly helps the code-only side: its walk floats up to 12 cm
+   and its attack sinks 12 cm, and it had no redo left. `scene.py` prints what it corrects.
+3. An export check was added: each asset is saved as GLB, the format game engines load, and opened again.
