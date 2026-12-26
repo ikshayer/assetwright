@@ -1,0 +1,154 @@
+{
+ "locked": "2026-12-26, before any assetwright result was looked at",
+ "writing_and_checking_all_ten": "about 9 minutes, 15:11 to 15:20 (the first version was written in under 4)",
+ "assets": {
+  "cmp-skeleton-soldier": {
+   "triangles": 553652,
+   "parts": 23,
+   "bones": 19,
+   "clips": [
+    "idle",
+    "sword_attack",
+    "walk"
+   ],
+   "size": [
+    1.04,
+    0.41,
+    1.8
+   ],
+   "build_seconds": 3.9,
+   "redone": 2,
+   "sha256": "11342be6567eed78e0dc3bfd0db0cdf28e8b7f39b965a255d04eb6c4e5f6dfe7"
+  },
+  "cmp-executioner": {
+   "triangles": 614476,
+   "parts": 24,
+   "bones": 19,
+   "clips": [
+    "idle",
+    "sword_attack",
+    "walk"
+   ],
+   "size": [
+    1.62,
+    0.6,
+    2.2
+   ],
+   "build_seconds": 5.0,
+   "redone": 2,
+   "sha256": "b5f6382b27ab352c17c5bccbee65758d714af2610e0b0c5fdbd3034b06dd13db"
+  },
+  "cmp-bone-pile": {
+   "triangles": 582752,
+   "parts": 91,
+   "bones": 0,
+   "clips": [],
+   "size": [
+    0.92,
+    0.81,
+    0.35
+   ],
+   "build_seconds": 2.6,
+   "redone": 2,
+   "sha256": "3e78836d683110a90658f33c65d661551ec57c397c04c2f1c8f482e717189af8"
+  },
+  "cmp-brazier": {
+   "triangles": 101852,
+   "parts": 26,
+   "bones": 0,
+   "clips": [],
+   "size": [
+    0.76,
+    0.75,
+    1.1
+   ],
+   "build_seconds": 0.4,
+   "redone": 1,
+   "sha256": "5af1115ecbcb0aae165508f238dd12cb53b80c8f7f414a11e031b06847e63de3"
+  },
+  "cmp-handcart": {
+   "triangles": 153552,
+   "parts": 64,
+   "bones": 0,
+   "clips": [],
+   "size": [
+    1.6,
+    2.79,
+    1.2
+   ],
+   "build_seconds": 0.9,
+   "redone": 1,
+   "sha256": "812b9f3f20ca1bebdbd155482e6cf68cc58a0d2b8afb6830adf9aca9e219da18"
+  },
+  "cmp-urn": {
+   "triangles": 874512,
+   "parts": 3,
+   "bones": 0,
+   "clips": [],
+   "size": [
+    1.34,
+    1.1,
+    1.2
+   ],
+   "build_seconds": 2.4,
+   "redone": 1,
+   "sha256": "e7e9d53ef4a551e80eff07f40a28ae03bc524f8851a6de03286a9ddf349cedcf"
+  },
+  "cmp-gargoyle": {
+   "triangles": 840016,
+   "parts": 1,
+   "bones": 0,
+   "clips": [],
+   "size": [
+    1.11,
+    0.98,
+    1.6
+   ],
+   "build_seconds": 15.3,
+   "redone": 1,
+   "sha256": "dc19b7e500a83a541696112a6689623c34d4e440ed466098c996c18f5d61232f"
+  },
+  "cmp-shield": {
+   "triangles": 703642,
+   "parts": 30,
+   "bones": 0,
+   "clips": [],
+   "size": [
+    0.7,
+    0.18,
+    0.7
+   ],
+   "build_seconds": 1.9,
+   "redone": 1,
+   "sha256": "29cd5d910b4ddb55a4a7e9d3d864c8947face2ce066b2217a690f0ebafd6f9a9"
+  },
+  "cmp-mace": {
+   "triangles": 69354,
+   "parts": 12,
+   "bones": 0,
+   "clips": [],
+   "size": [
+    0.17,
+    0.18,
+    0.8
+   ],
+   "build_seconds": 0.1,
+   "redone": 0,
+   "sha256": "b102609ce9829072a1ad56b62067edee3a937900865cf187f6efd690327cb18f"
+  },
+  "cmp-crypt-rat": {
+   "triangles": 310173,
+   "parts": 51,
+   "bones": 26,
+   "clips": [],
+   "size": [
+    0.63,
+    2.8,
+    0.9
+   ],
+   "build_seconds": 4.4,
+   "redone": 0,
+   "sha256": "1de5f7923385cd564eaf909201ed8941e11253103ebce888c32bb06df78582c5"
+  }
+ }
+}
