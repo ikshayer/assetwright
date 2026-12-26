@@ -1,0 +1,4 @@
+{"note": "x to the right, y away from the camera, metres; face is the direction the front looks at, in degrees: 0 = towards the camera, positive = turned to the picture's right",
+ "cmp-brazier": {"at": [-2.05, 4.75], "face": 0}, "cmp-handcart": {"at": [-3.75, 6.3], "face": 40}, "cmp-urn": {"at": [-1.75, 7.4], "face": 0}, "cmp-gargoyle": {"at": [2.95, 6.0], "face": -28},
+ "cmp-skeleton-soldier": {"at": [0.3, 4.1], "face": -4}, "cmp-executioner": {"at": [1.45, 5.3], "face": -14}, "cmp-crypt-rat": {"at": [-1.0, 3.45], "face": 48}, "cmp-bone-pile": {"at": [1.25, 3.0], "face": 10},
+ "cmp-mace": {"held_by": "cmp-skeleton-soldier", "hand": "right"}, "cmp-shield": {"held_by": "cmp-skeleton-soldier", "hand": "left"}}
