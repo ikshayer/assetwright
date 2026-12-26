@@ -29,9 +29,14 @@ blind sheet with the sides shuffled, so people can choose before they see the ke
 
 ## Changes after the rules were set
 
-All three were made to the shared stage or the checks, apply to both sides, and came before assetwright's assets were seen in the hall.
+All but the last two apply to both sides. The first three came before assetwright's assets were seen in the hall, the rest after.
 
 1. The light behind the camera was made about three times as strong. The figures were too dark to judge.
 2. Every character is kept with its lowest point on the floor. This mostly helps the code-only side: its walk floats up to 12 cm
    and its attack sinks 12 cm, and it had no redo left. `scene.py` prints what it corrects.
 3. An export check was added: each asset is saved as GLB, the format game engines load, and opened again.
+4. After both sides had been seen in the hall, it was made brighter and less orange, with thinner haze: it was too dim to see either side
+   well. This helps assetwright's darker textures more.
+5. A second fixed camera, nearer the enemies, was added at the same time.
+6. assetwright's shield and mace are turned a quarter turn, because their models face sideways.
+7. For redos, assetwright's new pictures were looked at before the model was made. The mace's first redo stopped there.

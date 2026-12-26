@@ -1,0 +1,42 @@
+{
+ "cmp-skeleton-soldier": {
+  "A": "with",
+  "B": "without"
+ },
+ "cmp-executioner": {
+  "A": "with",
+  "B": "without"
+ },
+ "cmp-crypt-rat": {
+  "A": "without",
+  "B": "with"
+ },
+ "cmp-gargoyle": {
+  "A": "without",
+  "B": "with"
+ },
+ "cmp-brazier": {
+  "A": "without",
+  "B": "with"
+ },
+ "cmp-handcart": {
+  "A": "with",
+  "B": "without"
+ },
+ "cmp-urn": {
+  "A": "with",
+  "B": "without"
+ },
+ "cmp-mace": {
+  "A": "with",
+  "B": "without"
+ },
+ "cmp-shield": {
+  "A": "without",
+  "B": "with"
+ },
+ "cmp-bone-pile": {
+  "A": "with",
+  "B": "without"
+ }
+}

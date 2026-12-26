@@ -1,0 +1,340 @@
+{
+ "total_seconds_all_attempts": 8109,
+ "note": "Wall-clock seconds, waiting for free memory included. A gargoyle run cut short by low memory (a few minutes) is left out.",
+ "assets": {
+  "cmp-skeleton-soldier": {
+   "file": "character.glb",
+   "megabytes": 5.0,
+   "sha256": "acb9d97157074b7c5b4dfbc9b316bf2b97c326fae6ebd092ebf60ef3279968fa",
+   "prompt": "a skeleton soldier with bare ribs and skull, a dented rusted open-faced helmet, torn chainmail, a wide leather belt, iron greaves and heavy boots. Full-body character reference, front view, facing the camera, standing upright in a symmetrical A-pose, arms straight and held away from the body at 45 degrees, empty open hands, legs slightly apart, head to feet in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 1,
+   "step_seconds": {
+    "image": 154,
+    "cutout": 28,
+    "mesh": 148,
+    "rig": 57
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": {
+    "height_m": 1.8,
+    "fingers": true,
+    "skinning": "make-it-animatable",
+    "clips": [
+     "idle",
+     "walk",
+     "sword_attack"
+    ]
+   },
+   "triangles": 25047,
+   "texture_images": 2,
+   "bones": 52,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "done",
+     "seconds": 422
+    }
+   ]
+  },
+  "cmp-executioner": {
+   "file": "character.glb",
+   "megabytes": 3.9,
+   "sha256": "4f5d8670c681c60250f06f49fa6f7cc0ef8379522171532b6a0521d03129692d",
+   "prompt": "a hulking undead executioner with broad shoulders, a sackcloth hood with eye holes, a thick stained leather apron over a scarred bare torso, bandaged forearms and heavy boots. Full-body character reference, front view, facing the camera, standing upright in a symmetrical A-pose, arms straight and held away from the body at 45 degrees, empty open hands, legs slightly apart, head to feet in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 1,
+   "step_seconds": {
+    "image": 94,
+    "cutout": 49,
+    "mesh": 208,
+    "rig": 50
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": {
+    "height_m": 2.2,
+    "fingers": true,
+    "skinning": "make-it-animatable",
+    "clips": [
+     "idle",
+     "walk",
+     "sword_attack"
+    ]
+   },
+   "triangles": 24518,
+   "texture_images": 2,
+   "bones": 52,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "done",
+     "seconds": 404
+    }
+   ]
+  },
+  "cmp-crypt-rat": {
+   "file": "prop.glb",
+   "megabytes": 3.8,
+   "sha256": "34fcf46c613363e553af448130f34e5770afd660ae20e3304929177e2279fc4e",
+   "prompt": "a giant crypt rat with mangy patchy fur, exposed ribs, a thick bare tail, torn ears and long yellow teeth. Full-body creature reference, three-quarter view, standing still in a neutral pose, every limb fully visible and clearly separated from the others and from the body, whole creature in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 2,
+   "step_seconds": {
+    "image": 120,
+    "cutout": 35,
+    "mesh": 293,
+    "prop": 6
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": null,
+   "triangles": 25852,
+   "texture_images": 2,
+   "bones": 0,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "drawn on two legs; no skeleton",
+     "seconds": 504
+    },
+    {
+     "which": "redo 1",
+     "result": "four legs, but the tool found only two; no skeleton",
+     "seconds": 568
+    },
+    {
+     "which": "redo 2",
+     "result": "drawn on two legs again; no skeleton",
+     "seconds": 555
+    }
+   ],
+   "note": "The model shown is redo 1, finished with the prop command."
+  },
+  "cmp-gargoyle": {
+   "file": "prop.glb",
+   "megabytes": 4.1,
+   "sha256": "101d8f86110dd4ee45a1138b8158d6c0ca6b23a2c2b0a92d1c32f2c8dba28eb2",
+   "prompt": "a crouching stone gargoyle on a square plinth, folded wings, snarling face, chipped and weathered. Single object, three-quarter view, whole object in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 1,
+   "step_seconds": {
+    "image": 104,
+    "cutout": 27,
+    "mesh": 426,
+    "prop": 6
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": null,
+   "triangles": 25357,
+   "texture_images": 2,
+   "bones": 0,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "done; the PC ran out of memory after the cutout, and it was resumed",
+     "seconds": 538
+    }
+   ]
+  },
+  "cmp-brazier": {
+   "file": "prop.glb",
+   "megabytes": 4.5,
+   "sha256": "9fa324b51ab35ba7be1906fe76d06581628a696ddcc47f7b0cce26b689fa4e49",
+   "prompt": "a standing iron brazier, a wide shallow bowl of charred coals on three wrought iron legs, rusted. Single object, three-quarter view, whole object in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 1,
+   "step_seconds": {
+    "image": 103,
+    "cutout": 28,
+    "mesh": 367,
+    "prop": 6
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": null,
+   "triangles": 26698,
+   "texture_images": 2,
+   "bones": 0,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "done",
+     "seconds": 507
+    }
+   ]
+  },
+  "cmp-handcart": {
+   "file": "prop.glb",
+   "megabytes": 4.0,
+   "sha256": "89bb8a74eb86b30a7d39b93cdf5a27502cdef7677267892464d9afc1b38c0b04",
+   "prompt": "a broken wooden handcart with two spoked wheels, iron rims and splintered planks. Single object, three-quarter view, whole object in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 2,
+   "step_seconds": {
+    "image": 104,
+    "cutout": 31,
+    "mesh": 311,
+    "prop": 6
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": null,
+   "triangles": 25128,
+   "texture_images": 2,
+   "bones": 0,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "one wheel",
+     "seconds": 428
+    },
+    {
+     "which": "redo 1",
+     "result": "done",
+     "seconds": 454
+    }
+   ]
+  },
+  "cmp-urn": {
+   "file": "prop.glb",
+   "megabytes": 3.7,
+   "sha256": "6902d1f68f530c7ed6550c2ef6f6104df566ba834469a303fae57351185ae62a",
+   "prompt": "a large squat clay storage urn with two cracked handles and a carved band around the shoulder. Single object, three-quarter view, whole object in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 2,
+   "step_seconds": {
+    "image": 109,
+    "cutout": 31,
+    "mesh": 538,
+    "prop": 6
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": null,
+   "triangles": 24898,
+   "texture_images": 2,
+   "bones": 0,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "dark metal, no carved band",
+     "seconds": 504
+    },
+    {
+     "which": "redo 1",
+     "result": "carved band, still not clay",
+     "seconds": 687
+    }
+   ]
+  },
+  "cmp-mace": {
+   "file": "prop.glb",
+   "megabytes": 3.8,
+   "sha256": "5445496c7b34bb5379e675e98babe7fbe4615bc086e3c517ba751fd21e944689",
+   "prompt": "a flanged iron mace standing upright, rusted flanges, an iron collar and a worn wooden handle. Single object, three-quarter view, whole object in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 3,
+   "step_seconds": {
+    "image": 119,
+    "cutout": 35,
+    "mesh": 176,
+    "prop": 7
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": null,
+   "triangles": 24668,
+   "texture_images": 2,
+   "bones": 0,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "a double-headed axe",
+     "seconds": 278
+    },
+    {
+     "which": "redo 1",
+     "result": "an axe-like head; stopped at the picture",
+     "seconds": 125
+    },
+    {
+     "which": "redo 2",
+     "result": "a hammer",
+     "seconds": 340
+    }
+   ]
+  },
+  "cmp-shield": {
+   "file": "prop.glb",
+   "megabytes": 3.8,
+   "sha256": "13609712d731ed293e576ed45cc90a842a89064eea720891e6ec8101f6ecae10",
+   "prompt": "a round wooden shield seen from the front, with an iron rim, an iron boss and deep scratches. Single object, three-quarter view, whole object in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 1,
+   "step_seconds": {
+    "image": 104,
+    "cutout": 31,
+    "mesh": 245,
+    "prop": 7
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": null,
+   "triangles": 25440,
+   "texture_images": 2,
+   "bones": 0,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "done",
+     "seconds": 389
+    }
+   ]
+  },
+  "cmp-bone-pile": {
+   "file": "prop.glb",
+   "megabytes": 4.9,
+   "sha256": "c63d8e913c0f25714322438c384878a8cd5ee08f9303fdb870d3cef81d5e7b54",
+   "prompt": "a heap of old human bones: a skull, ribs and long bones, dusty and stained. Single object, three-quarter view, whole object in frame, plain light grey studio background, even diffuse light, no cast shadows. gritty retro-modern dark fantasy game art, old-school tabletop dungeon mood, chunky unmistakable silhouette, weathered gritty mid-resolution textures, muted slate, rust, tarnished brass, bone and stained cloth.",
+   "picture_seed": 2,
+   "step_seconds": {
+    "image": 154,
+    "cutout": 25,
+    "mesh": 600,
+    "prop": 7
+   },
+   "mesh": {
+    "detail": "medium",
+    "seed": 1
+   },
+   "rig": null,
+   "triangles": 26458,
+   "texture_images": 2,
+   "bones": 0,
+   "attempts": [
+    {
+     "which": "first try",
+     "result": "a tall narrow tower",
+     "seconds": 618
+    },
+    {
+     "which": "redo 1",
+     "result": "a tower with a ribcage and cloth",
+     "seconds": 788
+    }
+   ]
+  }
+ }
+}

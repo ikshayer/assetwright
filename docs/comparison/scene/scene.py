@@ -3,6 +3,7 @@ side = code (dir/<name>.blend) or assetwright (dir/<name>/character.glb, creatur
 import bpy, sys, os, json, math, glob; from mathutils import Vector, Matrix; import numpy as np
 OUT, SIDE, DIR = sys.argv[sys.argv.index('--') + 1:]; HERE = os.path.dirname(os.path.abspath(__file__)); S = bpy.context.scene; COL = S.collection
 P = json.load(open(HERE + '/layout.json')); SPEC = json.load(open(os.environ.get('ASSETS', HERE + '/../assets.json')))['assets']; S.render.fps = 30
+TURN = {'cmp-shield': -90, 'cmp-mace': -90}   # assetwright made these two facing sideways; this shows their broad side
 def bring(name):
     old = set(bpy.data.objects); acts = set(bpy.data.actions)
     if SIDE == 'code':
@@ -15,8 +16,9 @@ def bring(name):
     new = [o for o in bpy.data.objects if o not in old]
     for o in [o for o in new if o.name.startswith('Icosphere')]: new.remove(o); bpy.data.objects.remove(o)
     r = bpy.data.objects.new(name + ' place', None); COL.objects.link(r)
+    t = bpy.data.objects.new(name + ' turn', None); COL.objects.link(t); t.parent = r; t.rotation_euler = (0, 0, math.radians(TURN.get(name, 0) if SIDE != 'code' else 0))
     for o in new:
-        if o.parent is None: o.parent = r
+        if o.parent is None: o.parent = t
     return dict(root=r, objs=new, arm=next((o for o in new if o.type == 'ARMATURE'), None), acts={a.name.split('|')[-1].split('.')[0]: a for a in bpy.data.actions if a not in acts})
 def box(objs):
     bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); lo, hi = np.full(3, 1e9), np.full(3, -1e9)
