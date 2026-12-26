@@ -1,0 +1,16 @@
+{
+  "style": "dark-fantasy-dungeon",
+  "clips": ["idle", "walk", "sword_attack"],
+  "assets": [
+    {"name": "cmp-skeleton-soldier", "kind": "character", "height_m": 1.8, "brief": "a skeleton soldier with bare ribs and skull, a dented rusted open-faced helmet, torn chainmail, a wide leather belt, iron greaves and heavy boots"},
+    {"name": "cmp-executioner", "kind": "character", "height_m": 2.2, "brief": "a hulking undead executioner with broad shoulders, a sackcloth hood with eye holes, a thick stained leather apron over a scarred bare torso, bandaged forearms and heavy boots"},
+    {"name": "cmp-crypt-rat", "kind": "creature", "height_m": 0.9, "brief": "a giant crypt rat with mangy patchy fur, exposed ribs, a thick bare tail, torn ears and long yellow teeth"},
+    {"name": "cmp-gargoyle", "kind": "prop", "height_m": 1.6, "brief": "a crouching stone gargoyle on a square plinth, folded wings, snarling face, chipped and weathered"},
+    {"name": "cmp-brazier", "kind": "prop", "height_m": 1.1, "brief": "a standing iron brazier, a wide shallow bowl of charred coals on three wrought iron legs, rusted"},
+    {"name": "cmp-handcart", "kind": "prop", "height_m": 1.2, "brief": "a broken wooden handcart with two spoked wheels, iron rims and splintered planks"},
+    {"name": "cmp-urn", "kind": "prop", "height_m": 1.2, "brief": "a large squat clay storage urn with two cracked handles and a carved band around the shoulder"},
+    {"name": "cmp-mace", "kind": "prop", "height_m": 0.8, "brief": "a flanged iron mace standing upright, rusted flanges, an iron collar and a worn wooden handle"},
+    {"name": "cmp-shield", "kind": "prop", "height_m": 0.7, "brief": "a round wooden shield seen from the front, with an iron rim, an iron boss and deep scratches"},
+    {"name": "cmp-bone-pile", "kind": "prop", "height_m": 0.35, "brief": "a heap of old human bones: a skull, ribs and long bones, dusty and stained"}
+  ]
+}
