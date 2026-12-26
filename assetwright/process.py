@@ -9,6 +9,7 @@ from __future__ import annotations
 import ctypes
 import os
 import subprocess
+from contextlib import nullcontext
 from ctypes import wintypes
 from pathlib import Path
 
@@ -88,17 +89,20 @@ def log_tail(path: Path, lines: int = 25) -> str:
     return "\n".join(path.read_text(encoding="utf-8", errors="replace").splitlines()[-lines:])
 
 
-def run_worker(command: list[str | Path], *, log: Path, env: dict[str, str] | None = None) -> None:
-    """Run to completion with output in `log`; raise WorkerError on a non-zero exit."""
+def run_worker(command: list[str | Path], *, log: Path, env: dict[str, str] | None = None,
+               stdin: Path | None = None, cwd: Path | None = None, time_limit_s: float | None = None) -> None:
+    """Run to completion with output in `log`; raise WorkerError on a non-zero exit or past the time limit."""
     log.parent.mkdir(parents=True, exist_ok=True)
     job = KillOnCloseJob()
     try:
-        with log.open("wb") as stream:
+        with log.open("wb") as stream, stdin.open("rb") if stdin else nullcontext(subprocess.DEVNULL) as source:
             child = subprocess.Popen(
                 [str(part) for part in command], stdout=stream, stderr=subprocess.STDOUT,
-                stdin=subprocess.DEVNULL, env={**os.environ, **(env or {})})
+                stdin=source, cwd=cwd, env={**os.environ, **(env or {})})
             job.add(child)
-            code = child.wait()
+            code = child.wait(timeout=time_limit_s)
+    except subprocess.TimeoutExpired as exc:
+        raise WorkerError(f"{Path(command[0]).name} did not finish in {time_limit_s:.0f} s; log {log}\n{log_tail(log)}") from exc
     finally:
         job.close()
     if code != 0:

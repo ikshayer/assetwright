@@ -14,7 +14,9 @@ the tool's code; `<command> --help` has every option.
    for, height in metres, look, moves, sounds, and what the user decided. Update it when they decide more. Ask only about what
    changes the result and cannot be guessed.
 2. **Picture.** `assetwright image <asset> --kind prop|character|creature --subject "..."`, about 2 minutes. Look at
-   `image.png`, then show it to the user and wait for a yes: everything after copies its mistakes and takes longer.
+   `image.png` and check it against the brief: right object, right number of parts, nothing missing or added, clear edges
+   between parts. If it is wrong, do not try more seeds: draw it again with `--with gpt-image` or `--with nano-banana`, and
+   say that you did. Then show the picture to the user and wait for a yes: everything after copies its mistakes and takes longer.
 3. **Asset.** `assetwright make <asset> --height <metres>`, about 5 to 10 minutes. Look at the preview it names, and at
    `mesh_preview.png` if the shape is wrong.
 4. **Report** the file paths and any fault you see. Do not call it good because the command succeeded.
@@ -23,6 +25,9 @@ Everything is in `E:/Projects/AI-ML/assetwright/library/<asset>/`. `asset.json` 
 
 ## What to know
 
+- **Who draws:** always Z-Image first; it is free and stays on this PC. The other two send the words to OpenAI or Google
+  through the user's own account, so keep private details out of `--subject`, and stop if the user wants
+  everything local. No tool is known to be best: judge the picture. Painted dark shadows look good but make lumpy meshes.
 - **Pictures:** describe the thing itself; the tool adds pose, view and background. Characters: empty hands, chunky limbs, no
   capes or dangling parts, and narrow sleeves: a wide one gets rigged as the hand. Weapons are separate props. A look is optional: `--style`, or words in the subject.
 - **Characters:** add `--clip-set universal-animation-library --clips idle walk ...`. A wrong name lists the right ones. For

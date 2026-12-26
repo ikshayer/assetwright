@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import shutil
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
@@ -20,12 +21,21 @@ class Tool:
     commercial: Literal["yes", "no", "check"]
     needs: tuple[str, ...] = ()  # Machine fields that must exist for it to count as installed
     why: str = ""  # why commercial use is not a plain yes
+    program: str = ""  # an outside service's command-line program, found on PATH
 
 
 Z_IMAGE = Tool(
     "Z-Image", "reference picture from words", ("image",),
     {"Z-Image (Tongyi-MAI)": "Apache-2.0"}, "yes",
     needs=("comfy_python", "comfy_main", "image_weights"))
+GPT_IMAGE = Tool(
+    "GPT-Image", "picture from words, by OpenAI", ("image",),
+    {"GPT-Image, through Codex": "OpenAI terms of the account used"}, "check", program="codex",
+    why="an outside service: your OpenAI account's terms apply, and the words are sent to it")
+NANO_BANANA = Tool(
+    "Nano Banana", "picture from words, by Google", ("image",),
+    {"Nano Banana, through agy": "Google terms of the account used"}, "check", program="agy",
+    why="an outside service: your Google account's terms apply, and the words are sent to it")
 BIREFNET = Tool(
     "BiRefNet", "removes the background", ("cutout",),
     {"BiRefNet": "MIT"}, "yes", needs=("rig_python", "birefnet"))
@@ -61,7 +71,7 @@ FFMPEG = Tool(
     "ffmpeg", "writes films and sound files", ("video", "sound"),
     {"ffmpeg": "LGPL or GPL, depending on the build"}, "yes", needs=("ffmpeg",))
 
-TOOLS = (Z_IMAGE, BIREFNET, TRELLIS, MIA, SKINTOKENS, STABLE_AUDIO, BLENDER, QUATERNIUS, FFMPEG)
+TOOLS = (Z_IMAGE, GPT_IMAGE, NANO_BANANA, BIREFNET, TRELLIS, MIA, SKINTOKENS, STABLE_AUDIO, BLENDER, QUATERNIUS, FFMPEG)
 
 
 def needs(command: str, *, without: tuple[Tool, ...] = ()) -> set[str]:
@@ -81,7 +91,8 @@ def report(path: Path | None = None) -> str:
 
     rows = [("TOOL", "WHAT IT DOES", "USED BY", "STATUS", "COMMERCIAL")]
     for tool in TOOLS:
-        status = "missing" if absent.intersection(tool.needs) else "ready"
+        gone = absent.intersection(tool.needs) or (tool.program and not shutil.which(tool.program))
+        status = "missing" if gone else "ready"
         rows.append((tool.name, tool.does, ", ".join(tool.commands), status,
                      tool.commercial))
     widths = [max(map(len, column)) for column in zip(*rows, strict=True)]

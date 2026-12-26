@@ -28,6 +28,7 @@ This file is for any agent working on the code. `README.md` covers use.
 | `skills/assetwright/` | how an AI uses the tool; linked into Claude's and Codex's skill folders |
 | `tools.py` | every tool used: what it does, which command, licence |
 | `prompts.py`, `styles/` | reference-image prompts; optional looks |
+| `outside.py` | pictures from GPT-Image or Nano Banana, through the user's own `codex` or `agy` program |
 | `graphs.py`, `comfy.py` | ComfyUI graphs; running a private ComfyUI for one job |
 | `skeleton.py` | bone names and hierarchy, shared by every rig and clip |
 | `skinning.py` | repairs predicted skin weights (numpy only) |

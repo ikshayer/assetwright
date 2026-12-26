@@ -51,6 +51,9 @@ creature, so copy it only to one with a similar body. `creature` runs this file 
 ### Options
 
 - **Your own picture:** `assetwright image my-thing --file photo.png --licence "own work"`
+- **A better picture:** pictures are drawn by Z-Image on your PC. If one is wrong, add `--with gpt-image` or
+  `--with nano-banana` to `image`. These need the `codex` or `agy` program, signed in to your own account, and send the
+  words of the request (never your files) to OpenAI or Google. The rest still runs on your PC.
 - **A look:** add `--style dark-fantasy-dungeon`. Styles are optional files in `assetwright/styles/`;
   copy one to add your own.
 - **Hands:** use `--no-fingers` for mittens or gauntlets, so each hand moves as one piece.
@@ -79,6 +82,8 @@ Name the source, the action and the room, and listen to every take. Styles do no
 | Tool | What it does | Used by | Licence |
 |---|---|---|---|
 | Z-Image | reference picture from words | `image` | Apache-2.0 |
+| GPT-Image | picture from words, only when asked for | `image --with gpt-image` | outside service: OpenAI terms of your account |
+| Nano Banana | picture from words, only when asked for | `image --with nano-banana` | outside service: Google terms of your account |
 | BiRefNet | removes the background | `cutout` | MIT |
 | TRELLIS.2 | textured mesh from a picture | `mesh` | MIT; DINOv3 under Meta's licence; nvdiffrast research and evaluation only |
 | Make-It-Animatable | humanoid skeleton and skinning | `rig` | code MIT, weights Apache-2.0; trained partly on Mixamo characters |

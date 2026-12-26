@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from assetwright import graphs, tools
+from assetwright import graphs, outside, tools
 from assetwright.comfy import ComfyServer
 from assetwright.config import REPO, Machine
 from assetwright.library import Asset, AssetError, sha256
@@ -53,6 +53,24 @@ def make_image(machine: Machine, asset: Asset, subject: str, *, kind: str, style
     asset.finish("image", asset.install({target: made[0]}), seconds=time.monotonic() - started, models=Z_IMAGE, settings={
         "subject": subject, "kind": kind, "style": style, "prompt": prompt, "seed": seed,
         "size": [width, height]})
+    return target
+
+
+def make_outside_image(asset: Asset, subject: str, *, service: str, kind: str, style: str | None = None,
+                       wide: bool = False) -> Path:
+    """The same picture request, drawn by an outside service instead of on this PC."""
+    if not subject.strip():
+        raise AssetError("--subject is empty")
+    prompt = compose_prompt(subject, kind=kind, style=style)
+    work, started = asset.work("image"), time.monotonic()
+    made = outside.draw(service, prompt, work, wide=wide)
+    finished, target = work / "image.png", asset.path / "image.png"
+    with Image.open(made) as picture:  # these services save PNG, JPEG or WebP under any name
+        picture.convert("RGB").save(finished)
+        size = list(picture.size)
+    asset.finish("image", asset.install({target: finished}), seconds=time.monotonic() - started,
+                 models=outside.SERVICES[service][0].licences, settings={
+        "subject": subject, "kind": kind, "style": style, "prompt": prompt, "with": service, "size": size})
     return target
 
 

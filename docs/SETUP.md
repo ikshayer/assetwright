@@ -36,6 +36,11 @@ huggingface.co/Comfy-Org/stable-audio-3 at `75aad883`:
 On this PC they are hard links to the copies under Shotwright's `_work`: no extra space, and they survive that folder's
 deletion.
 
+## Outside picture services (optional)
+
+`image --with gpt-image` runs `codex`, and `image --with nano-banana` runs `agy`. Install them, sign in, and have them
+on PATH; nothing goes in `machine.toml`. Each runs in its own sandbox in the asset's work folder.
+
 ## Source folders (side by side)
 
 | Folder | From | Commit | Licence |

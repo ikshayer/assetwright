@@ -29,5 +29,6 @@ testpaths = ["tests"]
 addopts = "-q --basetemp=.pytest_tmp"
 
 [tool.ruff]
+extend-exclude = ["docs/comparison"]  # the record of a finished experiment
 line-length = 100
 target-version = "py311"
