@@ -1,0 +1,180 @@
+{
+ "note": "The pieces assetwright made for this dungeon. GPT-Image and Nano Banana each drew most pieces once; the better picture was kept (picture_by) and turned into a model once.",
+ "pieces": [
+  {
+   "asset": "dun-arch-g",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "a freestanding gothic stone archway, thick pointed arch with stepped rib mouldings resting on two clustered column piers, ancient grey limestone, chipped, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 308,
+   "model_settings": {
+    "detail": "high",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-pillar-n",
+   "kind": "prop",
+   "picture_by": "nano-banana",
+   "words": "a massive round medieval castle pillar built from big rough squared limestone blocks with deep mortar joints, thick cylindrical shaft, wide moulded stone base, chipped edges, warm grey stone, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 268,
+   "model_settings": {
+    "detail": "high",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-pier-g",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "a tall gothic stone pier made of a cluster of slender engaged columns, moulded base below, carved capital on top, ancient grey limestone with chipped edges and soot, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 254,
+   "model_settings": {
+    "detail": "high",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-brazier-g",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "a tall medieval floor brazier, two shallow blackened iron dishes one above the other with flared flat iron petals around the rim, on a sturdy splayed iron tripod stand with cross rings, rusted black iron, unlit, empty, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 289,
+   "model_settings": {
+    "detail": "high",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-floor-torch-n",
+   "kind": "prop",
+   "picture_by": "nano-banana",
+   "words": "a medieval standing iron torch holder, slim twisted iron post on three short feet, small iron basket at the top, rusted black iron, unlit, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 185,
+   "model_settings": {
+    "detail": "medium",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-chandelier-g",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "a medieval wrought iron ring chandelier, one wide flat iron hoop holding ten thick melted candles, four straight iron rods rising to one top ring, black iron, unlit, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 238,
+   "model_settings": {
+    "detail": "high",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-column-rubble-g",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "a big heap of collapsed stone masonry, two broken fallen round column drums and large cracked squared limestone blocks with small rubble around them, brown grey stone, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 431,
+   "model_settings": {
+    "detail": "high",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-cart-n",
+   "kind": "prop",
+   "picture_by": "nano-banana",
+   "words": "a large broken medieval wooden cart with two big spoked wooden wheels, slatted plank bed, long handles, old brown wood, iron wheel rims, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 293,
+   "model_settings": {
+    "detail": "medium",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "extra-mace-gpt-image",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "a flanged iron mace standing upright, rusted flanges, an iron collar and a worn wooden handle",
+   "seconds": 214,
+   "model_settings": {
+    "detail": "medium",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-shield-back-g",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "the back side of a round medieval wooden shield, dark brown leather lining, a leather arm strap and a wooden hand grip, blackened iron rim with rivets, seen straight on, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 284,
+   "model_settings": {
+    "detail": "medium",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-boards-g",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "a low walkway of old broken wooden floor planks, long uneven rough boards laid side by side, some snapped and splintered, gaps between them, grey brown wood, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 187,
+   "model_settings": {
+    "detail": "medium",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-balustrade-g",
+   "kind": "prop",
+   "picture_by": "gpt-image",
+   "words": "a low medieval stone balustrade section, thick stone handrail on short squat columns, chipped old limestone, realistic, muted natural colours, heavily weathered, dusty",
+   "seconds": 224,
+   "model_settings": {
+    "detail": "medium",
+    "seed": 1
+   }
+  },
+  {
+   "asset": "dun-wall-g",
+   "kind": "surface",
+   "picture_by": "gpt-image",
+   "words": "old castle wall of rough squared limestone blocks in uneven courses, deep dark mortar joints, chipped edges, soot and damp streaks, grey stone, realistic",
+   "seconds": 41
+  },
+  {
+   "asset": "dun-floor-g",
+   "kind": "surface",
+   "picture_by": "gpt-image",
+   "words": "old dungeon floor of very large square flagstones, about four by four stones, worn smooth, thin dark joints, cracks, dust and faint stains, grey brown stone, realistic",
+   "seconds": 39
+  },
+  {
+   "asset": "dun-ribbed-vault-g",
+   "kind": "surface",
+   "picture_by": "gpt-image",
+   "words": "old castle ceiling of small rough stones between thick mortar, sooty, dark grey, realistic",
+   "seconds": 33
+  },
+  {
+   "asset": "dun-fire-g",
+   "kind": "effect",
+   "picture_by": "gpt-image",
+   "words": "a big wild roaring campfire flame, tall and ragged, bright yellow white core, orange tongues breaking off, sparks, realistic photograph",
+   "seconds": 29
+  },
+  {
+   "asset": "dun-torch-flame-g",
+   "kind": "effect",
+   "picture_by": "gpt-image",
+   "words": "a single tall narrow torch flame, bright yellow core, orange ragged tips, realistic photograph",
+   "seconds": 24
+  },
+  {
+   "asset": "dun-cobweb-g",
+   "kind": "effect",
+   "picture_by": "gpt-image",
+   "words": "a large torn dusty old cobweb hanging in thick ragged grey sheets and strands, realistic photograph",
+   "seconds": 29
+  }
+ ],
+ "seconds": 3370
+}

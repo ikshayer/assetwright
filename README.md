@@ -4,6 +4,10 @@ Generates 3D assets and sounds for games on your own PC. Describe a prop or a ch
 and get a textured mesh. Characters also get a skeleton, skinning and animation clips. Output is GLB
 and FBX, so it is not tied to an engine. Creatures with four or more legs, or two legs and wings, get their own skeleton and clips.
 
+![A dungeon whose stonework, props, weapons and monsters were made with assetwright](docs/comparison/images/dungeon-with.jpg)
+
+**Does it help?** The [comparison](docs/comparison/README.md) shows this dungeon built twice by the same AI, with assetwright and with code only.
+
 ```mermaid
 flowchart LR
     A["image<br/>Z-Image, or your own"] --> B["cutout<br/>BiRefNet"]

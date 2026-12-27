@@ -1,10 +1,45 @@
 # With and without assetwright
 
-The same AI (Claude Opus 5.6) made the same ten dungeon assets twice from the same written briefs: once by writing Blender code
-and nothing else, once with assetwright. The hall, light, camera and positions are the same. The [rules](RULES.md) were
-committed before any asset was made.
+One dungeon, built twice by the same AI (Claude Opus 5.6). The layout, camera, lights and colours are the same. Only the assets differ.
 
-![The enemies up close, without and with assetwright](images/hall-enemies.jpg)
+**With assetwright:** pillars, arches, rubble, cart, weapons and monsters are its models, and the walls, floor, fire and cobwebs its pictures.
+![The dungeon made with assetwright](images/dungeon-with.jpg)
+
+**Without it:** every shape, texture and flame is written as Blender code, with no generated or downloaded files.
+![The same dungeon made with code only](images/dungeon-without.jpg)
+
+**Moving:** the same walk and the same attack, with assetwright on the left ([full size](images/dungeon.mp4)).
+![Both dungeons in motion](images/dungeon.webp)
+
+## Piece by piece
+
+Plain grey light, no scene to hide behind. The last row is the one that matters for a game: a GLB file is what an engine loads, and the
+code-only pieces arrive there **without their colours**, because those exist only inside Blender.
+![Nine pieces: textured, shape only, and saved as GLB](images/pieces.jpg)
+
+| These nine pieces | Without assetwright | With assetwright |
+|---|---|---|
+| **Saved as GLB** | shape only, no colours | looks the same as in the scene |
+| **Triangles, all nine** | 2.46 million | **0.59 million** |
+| **Work for the AI** | modelling code for every piece | one sentence and two commands per piece |
+
+The code-only dungeon looks good, and that is a real result: with strong light and simple shapes, code goes a long way. assetwright pulls
+ahead up close, in worn stone, carved mouldings, splintered wood and figures, and wherever the asset has to leave Blender.
+
+**How it was made**
+
+- The 18 new pieces took assetwright 56 minutes on one laptop GPU, one at a time. GPT-Image and Nano Banana drew the pictures; the
+  better of the two was kept. [Every sentence, tool and time](dungeon/pieces.json) is listed.
+- The monsters, their weapons, the player's hand, the urn, barrels, bones, loose stones and wall torch are assetwright models from earlier work,
+  which had more tries. The code-only cart, brazier, urn, bones, mace, enemy shield and enemies come from the ten-asset test below.
+- The AI wrote the attack on both sides. The hall itself (walls, vaults, floor slabs) is plain geometry on both sides, wearing each side's own surfaces.
+- The scene follows a game screenshot the user chose as a target. The light was tuned while looking at the assetwright side, which may favour it.
+- `dungeon/` has the scripts. They need the models, which are not in this repository.
+
+# The ten-asset test
+
+An earlier and stricter test: ten assets, twice, from the same written briefs. The [rules](RULES.md) were committed before any asset was made, and
+assetwright used only its local picture tool, Z-Image.
 
 **Try it blind first:** [ten pairs, sides shuffled](images/blind.jpg), then the [key](blind-key.json).
 
@@ -43,9 +78,6 @@ assetwright's files are GLB already, so its two columns are the same file.
 ### Props
 ![Seven props, with and without texture](images/props.jpg)
 
-### The whole hall
-![The whole hall from the fixed camera](images/hall-wide.jpg)
-
 ## What went wrong with assetwright
 
 - **Rat:** the picture showed it on two legs twice. The one good, four-legged picture became a good model with believable bones, but assetwright could not tell
@@ -63,13 +95,12 @@ drew a proper flanged mace the first time. This was tried after the test and is 
 
 ## What this does not show
 
-- One AI, one PC, one style, one scene, ten assets. "Keeps to the brief" and the remarks on looks are the judgement of the AI that made
+- One AI, one PC, one style, few assets. "Keeps to the brief" and the remarks on looks are the judgement of the AI that made
   both sides, which is why the blind sheet is there.
 - No skilled 3D artist and no bought assets were part of it.
-- The light was made brighter for both sides after both had been seen; the rules list every such change.
 - assetwright's meshes are not cleared for commercial use: see `assetwright tools`.
 
 ## Check it yourself
 
 `assets.json` has the briefs. `without/` has the code-only assets with every version, `with/` the commands, prompts, seeds, times and file hashes,
-and `scene/` the hall and everything that made these pictures. The numbers are in `without/result.json` and `with/result.json`.
+`scene/` what made its pictures, and `dungeon/` the scene at the top. The numbers are in `without/result.json` and `with/result.json`.

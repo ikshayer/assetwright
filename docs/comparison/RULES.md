@@ -40,3 +40,5 @@ All but the last two apply to both sides. The first three came before assetwrigh
 5. A second fixed camera, nearer the enemies, was added at the same time.
 6. assetwright's shield and mace are turned a quarter turn, because their models face sideways.
 7. For redos, assetwright's new pictures were looked at before the model was made. The mace's first redo stopped there.
+8. The two pictures of the whole hall were removed from the results: the hall was a poor stage for either side. The dungeon at the top of
+   the [results](README.md) replaces them. It was made later, outside these rules.
