@@ -113,6 +113,9 @@ copy machine.example.toml machine.toml   # then edit the paths
 
 ## Licences
 
+assetwright's own code is under the [Apache License 2.0](LICENSE). The models and tools it runs are not part of this repository and keep their own
+licences, listed in the table above.
+
 `asset.json` lists what each asset used. Sounds are free to sell with a game only within Stability AI's Community License
 (above). One part of the model pipeline is not cleared for commercial use: TRELLIS's texture
 baking runs on NVIDIA's nvdiffrast, which is licensed for research and evaluation only. Background
