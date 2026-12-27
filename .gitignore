@@ -10,3 +10,6 @@ machine.toml
 # Generated assets and run logs
 library/
 .pytest_tmp/
+
+# Private working notes
+docs/FINDINGS.md

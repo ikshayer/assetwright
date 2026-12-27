@@ -45,7 +45,7 @@ This file is for any agent working on the code. `README.md` covers use.
   upstream projects. Never install into them or edit them.
 - Blender is 5.2, engine id `BLENDER_EEVEE`.
 
-Measured results and dead ends are in `docs/FINDINGS.md`. Add to it when a run teaches something.
+Measured results and dead ends are in `docs/FINDINGS.md`, which stays on this PC and out of git. Add to it when a run teaches something.
 
 ## Checks
 
