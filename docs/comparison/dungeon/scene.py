@@ -143,7 +143,7 @@ def brazier(at, h=1.45, flame=1.5):
 def floor_torch(at, h=1.5, watts=110):
     put("dun-floor-torch", at, turn=30, height=h, rough=.55); p = Vector(at) + Vector((0, 0, h)); fire(p, .62, strength=8, sink=.12); lamp(p + Vector((0, 0, .25)), watts, FIRE, .1, .08)
 P = brazier((-2.75, 7.3, 0)); lamp(P + Vector((0, 0, .55)), 900, FIRE, .22, .08, "big fire"); lamp(P + Vector((.1, -.3, .15)), 160, FIRE, .15, .08, "big fire low")
-embers(P + Vector((0, 0, .5)), 34); floor_torch((-1.7, 11.45, 0), watts=120)
+embers(P + Vector((0, 0, .5)), 34); floor_torch((-1.7, 11.45, 0), watts=120); floor_torch((1.95, 3.9, fz(1.95, 3.9)), watts=120)
 put("dun-cart", (-5.0, 8.9, 0), turn=CARTT, width=2.9, rough=.8, metal=0, label="cart"); put("dun-crate", (-5.7, 11.0, 0), turn=12, height=.8, rough=.8, metal=0)
 put("urn", (-7.3, 12.6, 0), turn=20, height=2.1, src=str(LIB / "cmp-urn/prop.glb"), tint=(.8, .8, .85))
 for x, y, k in ((-3.3, 12.0, 1.0), (-2.9, 12.35, .9), (-3.9, 12.5, 1.05), (4.2, 5.9, 1.0), (4.9, 6.2, 1.1)): put("barrel", (x, y, 0), turn=x * 80, scale=k, height=.95, rough=.8, metal=0, **C("barrel"))
@@ -199,7 +199,7 @@ web((2.15, 3.5, 1.35), (3.35, 3.2, 2.05), .95, seed=1, out=(-.15, -.35, 0)); web
 # torch on the pillar, facing the player
 wt = Vector((1.62, 10.27, 1.95)); put("wall-torch", wt - Vector((0, 0, .5)), turn=203 + 90 - 170, height=.95, rough=.6, **C("wall-torch_gpt")); fire(wt + Vector((0, -.12, .42)), .62, strength=8, sink=.12); lamp(wt + Vector((0, -.34, .62)), 210, FIRE, .09, .08, "pillar torch")
 # glow from the rooms beyond, and cold air high up
-bt = Vector((-.75, -1.72, 2.25)); put("wall-torch", bt - Vector((0, 0, .5)), turn=float(os.environ.get("BTURN", 120)), height=.95, **C("wall-torch_gpt")); fire(bt + Vector((0, .12, .42)), .62, strength=8, sink=.12); lamp(bt + Vector((0, .34, .62)), 190, FIRE, .09, .08, "torch behind the player")       # a real torch on the wall behind the player: it lights what they hold
+bt = Vector((-.75, -1.72, 2.25)); put("wall-torch", bt - Vector((0, 0, .5)), turn=float(os.environ.get("BTURN", 120)), height=.95, **C("wall-torch_gpt")); fire(bt + Vector((0, .12, .42)), .62, strength=8, sink=.12); lamp(bt + Vector((0, .34, .62)), 130, FIRE, .09, .08, "torch behind the player")       # a real torch on the wall behind the player: it lights what they hold
 
 # ---------- camera, air, look
 cd = bpy.data.cameras.new("eye"); cam = bpy.data.objects.new("eye", cd); COL.objects.link(cam); cam.location = EYE; cam.rotation_euler = (math.radians(90 - 6.2), 0, 0); cd.lens = 21.4; S.camera = cam; cd.clip_start = .02

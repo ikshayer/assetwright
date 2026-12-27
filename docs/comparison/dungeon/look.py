@@ -1,7 +1,7 @@
 # look.py (runs inside scene.py, or alone on a saved scene) : light levels and colour, one place for both sides. Every light sits in a flame.
 import bpy
 def look(k=None):
-    K = dict(view="Filmic", grade="Very High Contrast", ev=.35, fire=.46, fog=.0028, hue=(1.0, .50, .17)); K.update(k or {}); S = bpy.context.scene
+    K = dict(view="Filmic", grade="High Contrast", ev=.35, fire=.95, fog=.0018, hue=(1.0, .46, .14)); K.update(k or {}); S = bpy.context.scene
     S.view_settings.view_transform = K["view"]; S.view_settings.look = K["grade"]; S.view_settings.exposure = K["ev"]
     for o in S.objects:
         if o.type != "LIGHT": continue
