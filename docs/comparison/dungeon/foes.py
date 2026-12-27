@@ -25,11 +25,13 @@ def fighter(name, at, turn, start, before="idle", shade=1.0, attack=True, frames
     for side, p in G.get("props", {}).items():
         fin = MON / "glb/finished" / f"{p['name']}.glb"; me = model(p["name"], height=p["size"], rough=p.get("rough") or .6, src=str(fin if fin.exists() else MON / "glb" / f"{p['name']}.glb")); me = me.copy() if p.get("shield") else me; p.get("shield") and me.transform(Matrix.Rotation(math.radians(float(os.environ.get("FST", -90))), 4, "Z")); o = bpy.data.objects.new(p["name"], me); COL.objects.link(o); o.color = (1, 1, 1, 1); body.hold(o, side, p["grip"], 1, p.get("shield", False))
         mine += [q for q in (o,) if q.parent is None]
-    clips = runpy.run_path(str(MON / "clips" / f"{G.get('clips', name)}.py"))["CLIPS"]; idle, hit = clips["idle"](), clips[G["attack"]]()
+    clips = {}; exec((MON / "clips" / f"{G.get('clips', name)}.py").read_text(encoding="utf8").replace("handL=(.18, -.80, .05)", "handL=(.40, -.62, -.30)"), clips); clips = clips["CLIPS"];      # the shield hangs lower than in the clip itself, so that it does not hide the face
+    idle, hit = clips["idle"](), clips[G["attack"]]()
     for k in range(frames + 1): body.key(hit.pose(k - start) if attack and start <= k <= start + hit.length else idle.pose((k - start) % idle.length), k)
     e = bpy.data.objects.new(name + " place", None); COL.objects.link(e); [setattr(q, "parent", e) for q in mine]; e.location = at; e.rotation_euler = (0, 0, math.radians(turn))
     for m in skin.data.materials:
         b = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"); l = b.inputs["Base Color"].links
         if l and shade != 1: s_ = l[0].from_socket; q = m.node_tree.nodes.new("ShaderNodeVectorMath"); q.operation = "SCALE"; q.inputs["Scale"].default_value = shade; m.node_tree.links.new(s_, q.inputs[0]); m.node_tree.links.new(q.outputs[0], b.inputs["Base Color"])
+    [weather(m) for m in skin.data.materials]; erode(skin); [weather(m, "Object", 2.2, feet=False) for q in mine if q.type == "MESH" for m in q.data.materials]
     print("FIGHTER", name, "attack", start, "to", start + hit.length, "events", hit.events); return e
-fighter("hollow-footman", (.25, 5.7, 0), -4, 60); fighter("ghoul-rusher", (-1.1, 14.4, .05), 8, 0, attack=False, shade=.85)
+fighter("hollow-footman", (.25, 5.7, fz(.25, 5.7)), -4, 60); fighter("ghoul-rusher", (-1.1, 14.4, .05), 8, 0, attack=False, shade=.85)

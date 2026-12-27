@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix, Euler, noise
 HERE = Path(__file__).resolve().parent; LIB = Path("E:/Projects/AI-ML/assetwright/library"); CAVE = HERE.parent / "cave"
 A = sys.argv[sys.argv.index("--") + 1:]; OUT = Path(A[0]).resolve(); CODE = "code" in A[1:]; random.seed(5)        # code: every model, picture and clip is made by code_dun.py and code_assets.py
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; COL = S.collection
-FIRE, COLD = (1.0, .50, .17), (.60, .76, .86); EYE = Vector((0, 0, 1.62)); B = 6.4                 # B: one vault bay
+FIRE = (1.0, .50, .17); EYE = Vector((0, 0, 1.62)); B = 6.4                 # B: one vault bay
 PX, PY = [-11.0, -4.6, 1.8, 8.2, 14.6], [-1.8, 4.6, 11.0, 17.4, 23.8]; SPRING = 5.0
 
 # ---------- surfaces
@@ -94,10 +94,10 @@ def fire(at, h, asset="dun-torch-flame", strength=6, sink=.08, flip=False, wide=
     me.materials.append(glow(asset, strength)); o = bpy.data.objects.new("fire", me); COL.objects.link(o); d = Vector(at) - EYE; o.location = Vector(at) - Vector((0, 0, sink * h)); o.rotation_euler = (0, 0, -math.atan2(d.x, d.y)); o.visible_shadow = o.visible_diffuse = o.visible_glossy = False; return o
 
 # ---------- the hall
-STONE = surface("wall", "dun-wall", 3.4, (.92, .86, .78), depth=.05); VAULT = surface("vault", "dun-ribbed-vault", 3.2, (.95, .95, 1.0), depth=.04); FLOOR = surface("floor", "dun-floor", 5.2, (.46, .43, .39), bump=1.0, depth=.05, rough=.80, wet=.16, turn=33, box=False); DARK = surface("dark stone", "dun-wall", 2.6, (.55, .55, .58))
+exec((HERE / "ground.py").read_text(encoding="utf8"))
+STONE = surface("wall", "dun-wall", 3.4, (.92, .86, .78), depth=.05); VAULT = surface("vault", "dun-ribbed-vault", 3.2, (.95, .95, 1.0), depth=.04); FLOOR = surface("floor", "dun-floor", 5.2, FTINT, bump=.8, depth=.02, rough=.96, turn=33, box=False); DARK = surface("dark stone", "dun-wall", 2.6, (.55, .55, .58))
 PIT = (2.9, 11.9, 14.6, 17.0)                                               # x0 y0 x1 y1 : the drop to the floor below
-def fz(x, y): return .035 * noise.noise(Vector((x * .5, y * .5, 0))) + .02 * noise.noise(Vector((x * 1.9, y * 1.9, 3)))
-def slab(name, x0, y0, x1, y1): return grid(name, max(2, int((x1 - x0) * 6)), max(2, int((y1 - y0) * 6)), lambda u, v: (x0 + (x1 - x0) * u, y0 + (y1 - y0) * v, fz(x0 + (x1 - x0) * u, y0 + (y1 - y0) * v)), FLOOR)
+dirty_floor(FLOOR)
 slab("floor near", -11, -2, 14.6, PIT[1]); slab("floor left", -11, PIT[1], -3.4, 24); slab("floor far", -3.4, PIT[3], 14.6, 24)
 box("pit floor", (-3.4, 11.9, -3.2), (14.6, 17, -3.0), DARK); box("pit wall", (-3.4, 16.95, -3.1), (14.6, 17.3, -.03), STONE); box("pit side", (-3.7, 11.9, -3.1), (-3.4, 17, -.03), STONE)
 for i in range(16):                                                         # the worn kerb along the drop
@@ -129,12 +129,6 @@ for i, x in enumerate(PX[:-1]):                                             # th
     put("dun-arch", (-10.75, PY[0] + B * i + B / 2, 0), turn=90, height=5.4, shade=.8); put("dun-arch", (14.4, PY[0] + B * i + B / 2, 0), turn=90, height=5.4, shade=.8)
     for a, b in ((x, x + 1.45), (x + B - 1.45, x + B)): box("end pier", (a, 23.6, 0), (b, 24.0, 8), STONE)
     box("over arch", (x, 23.6, 5.0), (x + B, 24.0, 8), STONE)
-# ---------- the broken column still hanging from the vault
-me = model("dun-pier", height=5.0, rough=.85, metal=0)
-if me:
-    import bmesh
-    h = bmesh.new(); h.from_mesh(me); r = bmesh.ops.bisect_plane(h, geom=h.verts[:] + h.edges[:] + h.faces[:], plane_co=(0, 0, 2.35), plane_no=(.28, .1, 1), clear_inner=True); bmesh.ops.holes_fill(h, edges=[q for q in h.edges if q.is_boundary], sides=0); n = me.copy(); h.to_mesh(n); o = bpy.data.objects.new("hanging pier", n); COL.objects.link(o); o.location = (-1.4, 10.6, .55); o.scale = (1.15, 1.15, 1.42)
-    put("boulder", (-1.62, 10.5, 2.75), turn=40, scale=(.8, .8, 1.35), height=.95, metal=0, rough=.85, tint=(.80, .74, .66), sat=.30, **C("boulder"))
 def embers(at, n, seed=2):
     """Sparks climbing out of the fire; each one loops."""
     rd = random.Random(seed); m = bpy.data.materials.new("ember"); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); e = t.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (1, .30, .05, 1); e.inputs[1].default_value = 14; t.links.new(e.outputs[0], t.nodes.new("ShaderNodeOutputMaterial").inputs[0]); bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1); q = bpy.context.object; me = q.data; me.materials.append(m); bpy.data.objects.remove(q)
@@ -158,7 +152,10 @@ for i in range(3): put("dun-balustrade", (3.9 + i * 1.95, 11.75, .1), turn=0, wi
 put("dun-column-rubble", (3.75, 3.95, -.12), turn=200, scale=(1.12, 1.12, 1.45 if CODE else 1.75), width=3.6, rough=.88, metal=0, label="heap"); put("dun-column-rubble", (4.6, 6.6, -.1), turn=70, scale=.8, label="heap 2"); put("dun-column-rubble", (-8.6, 6.5, -.1), turn=120, scale=.8, label="heap 3")
 for i in range(46):                                                         # stones thrown out from the fallen pillar
     a, d = random.uniform(1.9, 4.0), random.uniform(1.0, 4.4) ** 1.0; x, y = 3.4 + d * math.cos(a), 4.2 + d * math.sin(a) * .9; k = random.uniform(.05, .20) * (1.25 - d / 6); put("boulder", (x, y, fz(x, y) - k * .25), turn=random.uniform(0, 360), tilt=(random.uniform(-40, 40), random.uniform(-40, 40)), scale=k / .95, shade=random.uniform(.8, 1.1), height=.95, metal=0, rough=.85, tint=(.80, .74, .66), sat=.30, **C("boulder"))
-put("bones", (-.85, 5.3, 0), turn=-35, width=.95, rough=.8, metal=0, tint=(.9, .72, .5), **C("bones"))
+put("bones", (-.85, 5.3, fz(-.85, 5.3) - .035), turn=-35, width=.95, rough=.8, metal=0, **C("bones"))
+for i in range(420):                                                        # chips and grit, thickest near the heap
+    x = 3.0 - abs(random.gauss(0, 2.6)); y = random.uniform(1.6, 9.5); k = .008 + .035 * random.random() ** 3; put("boulder", (x, y, fz(x, y) - k * .2), turn=random.uniform(0, 360), tilt=(random.uniform(-90, 90), random.uniform(-90, 90)), scale=k / .95, shade=random.uniform(.8, 1.15), height=.95, **C("boulder"))
+match_floor(LOADED["boulder"], .92, 1.05); match_floor(LOADED["bones"], .55, 1.45, .8); match_floor(LOADED["dun-column-rubble"], .62, 1.15)
 def wicks(me):
     """The tops of the candles: local peaks standing on the ring."""
     v = [q.co for q in me.vertices]; R = max(math.hypot(q.x, q.y) for q in v); H = max(q.z for q in v); best = {}
@@ -202,22 +199,16 @@ web((2.15, 3.5, 1.35), (3.35, 3.2, 2.05), .95, seed=1, out=(-.15, -.35, 0)); web
 # torch on the pillar, facing the player
 wt = Vector((1.62, 10.27, 1.95)); put("wall-torch", wt - Vector((0, 0, .5)), turn=203 + 90 - 170, height=.95, rough=.6, **C("wall-torch_gpt")); fire(wt + Vector((0, -.12, .42)), .62, strength=8, sink=.12); lamp(wt + Vector((0, -.34, .62)), 210, FIRE, .09, .08, "pillar torch")
 # glow from the rooms beyond, and cold air high up
-for x, w in ((-7.8, 60), (-1.4, 130), (5, 220), (11.4, 90)): lamp((x, 26, 1.8), w, FIRE, .3, .05, "far room")
-lamp((8.5, 14.5, -1.4), 60, FIRE, .3, .05, "below"); lamp((10.8, 9.5, 2.0), 110, FIRE, .2, .05, "right bay")
-for at, w in (((-1, 16, 6.4), 150), ((6, 13, 6.4), 170), ((-7.5, 15, 6.0), 90), ((1.5, 8, 6.6), 45)): lamp(at, w, COLD, .9, 0, "cold")
-for at, w in (((-7.5, 20.5, 5.2), 420), ((-1.4, 21, 5.4), 420), ((5, 20.5, 5.4), 480), ((11.4, 19, 5.2), 420), ((11.4, 9, 5.4), 300), ((-7.8, 8, 5.8), 130)): lamp(at, w, COLD, 1.2, 0, "cold far")
-lamp((-.5, -.6, 2.3), 26, FIRE, .3, .06, "behind the player")
+bt = Vector((-.75, -1.72, 2.25)); put("wall-torch", bt - Vector((0, 0, .5)), turn=float(os.environ.get("BTURN", 120)), height=.95, **C("wall-torch_gpt")); fire(bt + Vector((0, .12, .42)), .62, strength=8, sink=.12); lamp(bt + Vector((0, .34, .62)), 190, FIRE, .09, .08, "torch behind the player")       # a real torch on the wall behind the player: it lights what they hold
 
 # ---------- camera, air, look
 cd = bpy.data.cameras.new("eye"); cam = bpy.data.objects.new("eye", cd); COL.objects.link(cam); cam.location = EYE; cam.rotation_euler = (math.radians(90 - 6.2), 0, 0); cd.lens = 21.4; S.camera = cam; cd.clip_start = .02
 exec((HERE / "held.py").read_text(encoding="utf8"))
 BEFORE = set(COL.objects)
 exec((HERE / ("foes_code.py" if CODE else "foes.py")).read_text(encoding="utf8"))
-lit = bpy.data.collections.new("lit foes"); [lit.objects.link(o) for o in set(COL.objects) - BEFORE if o.type == "MESH"]     # firelight that only the enemies catch, so that they stand out of the dark
-for at, w, n in (((-1.9, 4.6, 1.9), 85, "foe key"), ((-1.2, 7.6, 2.3), 70, "foe rim"), ((1.6, 7.6, 2.2), 45, "foe rim")): lamp(at, w, FIRE, .15, .06, n).light_linking.receiver_collection = lit
 v = box("air", (-10.9, -1.9, -3), (14.5, 28, 7.9), bpy.data.materials.new("air")); m = v.data.materials[0]; m.use_nodes = True; t = m.node_tree; t.nodes.clear(); q = t.nodes.new("ShaderNodeVolumeScatter"); q.inputs["Density"].default_value = .007; q.inputs["Anisotropy"].default_value = .35; q.inputs["Color"].default_value = (.85, .88, 1, 1); t.links.new(q.outputs[0], t.nodes.new("ShaderNodeOutputMaterial").inputs["Volume"]); v.visible_shadow = False
-w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.03, .045, .08, 1); w.node_tree.nodes["Background"].inputs[1].default_value = .05
-S.render.engine = "CYCLES"; S.cycles.use_denoising = True; S.cycles.max_bounces = 5; S.cycles.volume_bounces = 0; S.cycles.sample_clamp_indirect = 3; S.cycles.transparent_max_bounces = 24; S.render.resolution_x, S.render.resolution_y = 1920, 1080; S.render.fps = 30
+w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[1].default_value = 0        # no sky and no bounced light: only the flames
+S.render.engine = "CYCLES"; S.cycles.use_denoising = True; S.cycles.max_bounces = S.cycles.diffuse_bounces = S.cycles.glossy_bounces = S.cycles.transmission_bounces = S.cycles.volume_bounces = 0; S.cycles.transparent_max_bounces = 24; S.render.resolution_x, S.render.resolution_y = 1920, 1080; S.render.fps = 30
 sys.path.insert(0, str(HERE)); from look import look; look()
 bpy.ops.file.pack_all() if "pack" in A else None
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT)); print("SCENE", len(COL.objects), "objects")

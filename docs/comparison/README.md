@@ -23,16 +23,19 @@ code-only pieces arrive there **without their colours**, because those exist onl
 | **Triangles, all nine** | 2.46 million | **0.59 million** |
 | **Work for the AI** | modelling code for every piece | one sentence and two commands per piece |
 
-The code-only dungeon looks good, and that is a real result: with strong light and simple shapes, code goes a long way. assetwright pulls
+The code-only dungeon looks good, and that is a real result: in firelight and with simple shapes, code goes a long way. assetwright pulls
 ahead up close, in worn stone, carved mouldings, splintered wood and figures, and wherever the asset has to leave Blender.
 
 **How it was made**
 
-- The 18 new pieces took assetwright 56 minutes on one laptop GPU, one at a time. GPT-Image and Nano Banana drew the pictures; the
+- The 18 new pieces took assetwright 56 minutes on one laptop GPU, one at a time. One of them, a hanging pier, was later taken out of the scene. GPT-Image and Nano Banana drew the pictures; the
   better of the two was kept. [Every sentence, tool and time](dungeon/pieces.json) is listed.
 - The monsters, their weapons, the player's hand, the urn, barrels, bones, loose stones and wall torch are assetwright models from earlier work,
   which had more tries. The code-only cart, brazier, urn, bones, mace, enemy shield and enemies come from the ten-asset test below.
 - The AI wrote the attack on both sides. The hall itself (walls, vaults, floor slabs) is plain geometry on both sides, wearing each side's own surfaces.
+- One script, `ground.py`, wears both sides down: it makes the floor uneven, matches the loose stones and bones to it, and puts dirt and pits on the
+  enemies (less on the code-only ones, which were darker to begin with). In the scene, both sides therefore look rougher than the plain pieces above.
+- All the light comes from flames: the fire bowl, torches and candles in view, and one torch on the wall behind the player. Nothing bounces off the walls.
 - The scene follows a game screenshot the user chose as a target. The light was tuned while looking at the assetwright side, which may favour it.
 - `dungeon/` has the scripts. They need the models, which are not in this repository.
 

@@ -14,7 +14,7 @@ for f in range(f0, f1 + 1, st):
     for h in held:
         left = "shield" in h.name; t = Matrix.Translation((.006 * w * math.sin(s / 2 + .6), .007 * w * math.sin(s + .8) + .003 * math.sin(f / 20), 0))
         if left: t = Matrix.Translation((.07 * g, .10 * g, -.02 * g)) @ t
-        else: t = Matrix.Translation((.03 * g, -.03 * g, .05 * g)) @ t
+        else: t = Matrix.Translation((.03 * g, .014 + .006 * g, .03 * g)) @ t
         h.matrix_world = late @ t @ rel[h]
     if f == f0:
         os.makedirs(a[0], exist_ok=True); R.resolution_percentage = int(a[2]); S.cycles.samples = int(a[3]); R.use_persistent_data = True; p = bpy.context.preferences.addons["cycles"].preferences; p.compute_device_type = "OPTIX"; p.get_devices(); [setattr(d, "use", d.type == "OPTIX") for d in p.devices]; S.cycles.device = "CPU" if os.environ.get("ONCPU") else "GPU"
