@@ -91,7 +91,7 @@ Name the source, the action and the room, and listen to every take. Styles do no
 | GPT-Image | picture from words, only when asked for | `image --with gpt-image` | outside service: OpenAI terms of your account |
 | Nano Banana | picture from words, only when asked for | `image --with nano-banana` | outside service: Google terms of your account |
 | BiRefNet | removes the background | `cutout` | MIT |
-| TRELLIS.2 | textured mesh from a picture | `mesh` | MIT; DINOv3 under Meta's licence; nvdiffrast research and evaluation only |
+| TRELLIS.2 | textured mesh from a picture | `mesh` | MIT |
 | Make-It-Animatable | humanoid skeleton and skinning | `rig` | code MIT, weights Apache-2.0; trained partly on Mixamo characters |
 | SkinTokens | skeleton and skinning for any shape | `rig`, `creature` | MIT, with a GPL folder |
 | Stable Audio 3 Medium | sound effects and ambience from words | `sound` | Stability AI Community License: free below USD 1 million yearly revenue, after registering; text encoder under Gemma terms |
