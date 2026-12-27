@@ -101,7 +101,7 @@ Name the source, the action and the room, and listen to every take. Styles do no
 
 ## Install
 
-Needs Windows, an NVIDIA GPU with 12 GB, Blender 5.2, and working ComfyUI (Z-Image) and TRELLIS.2 GGUF
+Needs Windows, an NVIDIA GPU with 12 GB minimum, Blender 5.2, and working ComfyUI (Z-Image) and TRELLIS.2 GGUF
 installs.
 
 ```powershell
@@ -118,6 +118,4 @@ assetwright's own code is under the [Apache License 2.0](LICENSE). The models an
 licences, listed in the table above.
 
 `asset.json` lists what each asset used. Sounds are free to sell with a game only within Stability AI's Community License
-(above). One part of the model pipeline is not cleared for commercial use: TRELLIS's texture
-baking runs on NVIDIA's nvdiffrast, which is licensed for research and evaluation only. Background
-removal uses BiRefNet (MIT) instead of TRELLIS's usual BRIA model, which is non-commercial.
+(above).
