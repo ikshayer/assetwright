@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import math
 import sys
+from collections.abc import Sequence
 from itertools import pairwise
 from pathlib import Path
 
@@ -105,20 +106,21 @@ def build_armature(heads: np.ndarray, tails: np.ndarray, fingers: bool) -> bpy.t
 
 
 def skin(mesh: bpy.types.Object, armature: bpy.types.Object, rig_vertices: np.ndarray,
-         weights: np.ndarray) -> float:
-    """Copy weights by position, since the importer may reorder vertices."""
+         weights: np.ndarray, names: Sequence[str]) -> float:
+    """Copy weights by position, since the importer may reorder vertices. `names` has the bone for
+    each column of `weights`. Returns the worst mismatch."""
     tree = KDTree(len(rig_vertices))
     for i, point in enumerate(rig_vertices):
         tree.insert(point, i)
     tree.balance()
-    groups = {name: mesh.vertex_groups.new(name=name) for name in armature.data.bones.keys()}  # noqa: SIM118 - bpy iterates values
+    groups = {name: mesh.vertex_groups.new(name=name) for name in names if name in armature.data.bones}
     worst = 0.0
     for vertex in mesh.data.vertices:
         _, source, distance = tree.find(vertex.co)
         worst = max(worst, distance)
         row = weights[source]
         for joint in np.nonzero(row > 1e-4)[0]:
-            groups[skeleton.NAMES[joint]].add([vertex.index], float(row[joint]), "REPLACE")
+            groups[names[joint]].add([vertex.index], float(row[joint]), "REPLACE")
     modifier = mesh.modifiers.new("skeleton", "ARMATURE")
     modifier.object = armature
     mesh.parent = armature
@@ -387,7 +389,7 @@ def main() -> None:
                         @ Matrix.Rotation(turn, 4, "Z"))
     mesh.data.update()
     armature = build_armature(place(heads), place(tails), bool(rig["fingers"]))
-    worst = skin(mesh, armature, place(vertices), rig["weights"])
+    worst = skin(mesh, armature, place(vertices), rig["weights"], skeleton.NAMES)
     if worst > 0.001 * job["height_m"]:
         raise SystemExit(f"rig and mesh do not line up: a vertex is {worst:.4f} m from its weights")
 

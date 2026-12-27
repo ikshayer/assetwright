@@ -269,7 +269,7 @@ def rig(machine: Machine, asset: Asset, *, height_m: float = 1.8, fingers: bool 
 
 def rig_creature(machine: Machine, asset: Asset, *, heading: float = 0, height_m: float = 1.0,
                  seed: int = 1, clips: list[str] | None = None) -> Path:
-    """Skeleton and skinning for a creature with four or more legs, and the clips in its clips.py."""
+    """Skeleton and skinning for a creature (at least four legs, or two and wings), and the clips in its clips.py."""
     mesh, clip_file = asset.file("mesh"), asset.path / "clips.py"
     if not clip_file.is_file():
         if clips:

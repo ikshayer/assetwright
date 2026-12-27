@@ -595,7 +595,7 @@ class Placement:
 
 
 def load_creature(rig: Path, heading: float) -> tuple[Creature, Placement, float]:
-    """Read an --any-shape rig written by predict_rig_skintokens.py. Also returns the share of its
+    """Read a creature's rig written by predict_rig_skintokens.py. Also returns the share of its
     skin that was tied to a far-away bone and has been fixed."""
     data = np.load(rig)
     place = Placement.of(data["vertices"], heading)

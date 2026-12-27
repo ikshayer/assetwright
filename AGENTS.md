@@ -10,7 +10,7 @@ This file is for any agent working on the code. `README.md` covers use.
 - **Styles are optional.** A look lives in `assetwright/styles/*.toml` and applies only when a
   request names it. Never put style words into a default prompt, a budget or a check.
 - **No built-in animations.** A creature's clips are asset content: `library/<asset>/clips.py`. Read one only when
-  working on that creature, and never move one into the package.
+  working on that creature, and never move one into the package. Humanoids get theirs from `clip_sets/`; `rig` reads no `clips.py`.
 - **Every stage stands alone.** It reads files from the asset folder, writes files back, and records
   settings, model licences and hashes in `asset.json`. Any stage can be rerun; that marks the
   later ones as out of date. A picture made elsewhere can start the chain.
@@ -37,6 +37,9 @@ This file is for any agent working on the code. `README.md` covers use.
 | `workers/` | scripts that run in another interpreter (rig environment or Blender) |
 | `clip_sets/` | which clips an animation file has and how its bones map to ours |
 | `library.py`, `process.py`, `config.py` | asset records, child processes, paths on this PC |
+| `resources.py` | makes a step wait its turn, and for free GPU and system memory |
+| `sheet.py` | tiles preview pictures into one |
+| `docs/comparison/` | proof for the README, not part of the tool: leave it out of searches and never copy its style. `dungeon/` is the current scene, the rest an older test |
 
 ## This PC
 
@@ -45,7 +48,8 @@ This file is for any agent working on the code. `README.md` covers use.
   upstream projects. Never install into them or edit them.
 - Blender is 5.2, engine id `BLENDER_EEVEE`.
 
-Measured results and dead ends are in `docs/FINDINGS.md`, which stays on this PC and out of git. Add to it when a run teaches something.
+If `docs/FINDINGS.md` exists, it holds measured results and dead ends: search it before repeating an experiment, and add to
+it when a run teaches something. It is private and stays out of git.
 
 ## Checks
 

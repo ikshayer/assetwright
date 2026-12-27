@@ -84,26 +84,6 @@ def build_armature(creature: Creature, names: list[str], size: float) -> bpy.typ
     return armature
 
 
-def skin(mesh: bpy.types.Object, armature: bpy.types.Object, creature: Creature, names: list[str],
-         size: float) -> float:
-    """Copy the weights over by position; returns the worst mismatch."""
-    tree = KDTree(len(creature.vertices))
-    for i, point in enumerate(creature.vertices * size):
-        tree.insert(point, i)
-    tree.balance()
-    groups = [mesh.vertex_groups.new(name=name) for name in names]
-    worst = 0.0
-    for vertex in mesh.data.vertices:
-        _, source, distance = tree.find(vertex.co)
-        worst = max(worst, distance)
-        for joint in np.nonzero(creature.weights[source] > 1e-4)[0]:
-            groups[joint].add([vertex.index], float(creature.weights[source][joint]), "REPLACE")
-    modifier = mesh.modifiers.new("skeleton", "ARMATURE")
-    modifier.object = armature
-    mesh.parent = armature
-    return worst
-
-
 def bake(armature: bpy.types.Object, creature: Creature, names: list[str], clip: Clip,
          size: float) -> bpy.types.Action:
     """Key every bone on every frame. A loop gets its first pose again at the end."""
@@ -176,7 +156,7 @@ def main() -> None:
     names = bone_names(creature)
     armature = build_armature(creature, names, height)
     armature.animation_data_create()
-    if (worst := skin(mesh, armature, creature, names, height)) > 0.001 * height:
+    if (worst := bind.skin(mesh, armature, creature.vertices * height, creature.weights, names)) > 0.001 * height:
         raise SystemExit(f"rig and mesh do not line up: a vertex is {worst:.4f} m from its weights")
 
     clips = load_clips(Path(job["clip_file"]), creature) if job["clip_file"] else []

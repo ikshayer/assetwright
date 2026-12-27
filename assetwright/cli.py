@@ -59,16 +59,18 @@ def build_parser() -> argparse.ArgumentParser:
                           "shoulders better")
     rig.add_argument("--seed", type=int, default=0, help="only affects --skinning skintokens")
 
-    creature = command("creature", "add a skeleton to a creature with four or more legs, and the clips in its clips.py "
-                       "(this runs that file, so only use one you trust)")
+    creature = command("creature", "add a skeleton to a creature with at least four legs, or two and wings, and the clips "
+                       "in its clips.py (this runs that file, so only use one you trust)")
     creature.add_argument("--heading", type=float, default=0,
-                          help="where the mesh faces, in degrees: 0 is the front view, 90 its left")
+                          help="the angle in mesh_preview.png that shows its face; the pictures there are 0, "
+                               "90, 180 and 270, left to right")
     creature.add_argument("--height", type=float, default=1.0, help="metres")
     creature.add_argument("--seed", type=int, default=1, help="another seed gives another skeleton")
     creature.add_argument("--clips", nargs="*", default=[], help="clip names; all of them if omitted")
 
     make = command("make", "turn an approved picture into a finished asset: cutout, mesh, then prop, "
-                   "rig or creature, whichever the picture was made for. Up-to-date steps are kept")
+                   "rig or creature, whichever the picture was made for. An up-to-date cutout and mesh are "
+                   "kept; the last step is always redone, with the default skeleton seed and skinning")
     make.add_argument("--height", type=float, required=True, help="metres")
     make.add_argument("--detail", choices=list(MESH_DETAIL), default="medium")
     make.add_argument("--seed", type=int, default=1, help="another seed gives another mesh")
@@ -76,7 +78,7 @@ def build_parser() -> argparse.ArgumentParser:
     make.add_argument("--clips", nargs="*", default=[], help="clip names; all of them if omitted")
     make.add_argument("--heading", type=float, default=0, help="for a creature; see `creature --help`")
 
-    video = command("video", "film the rigged character playing its clips")
+    video = command("video", "film a rigged character or creature playing its clips")
     video.add_argument("--clips", nargs="*", default=[], help="clip names; all of them if omitted")
     video.add_argument("--size", type=int, default=1080, help="width and height in pixels")
 

@@ -67,7 +67,7 @@ def test_only_what_changed_is_made_again(ran, tmp_path):
 
 
 def test_mistakes_are_caught_before_the_slow_steps(ran, tmp_path):
-    with pytest.raises(AssetError, match="no 'image' step"):
+    with pytest.raises(AssetError, match="no image yet; run image first"):
         make()
     picture(tmp_path, "character")
     with pytest.raises(AssetError, match="wlak"):

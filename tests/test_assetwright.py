@@ -71,7 +71,7 @@ def test_clip_sets_map_only_known_bones(tmp_path):
 
 def test_asset_records_steps_with_hashes(tmp_path):
     asset = Asset(tmp_path, "crate")
-    with pytest.raises(AssetError, match="no 'mesh' step"):
+    with pytest.raises(AssetError, match="no mesh yet; run mesh first"):
         asset.file("mesh")
     asset.path.mkdir()
     mesh = asset.path / "mesh.glb"

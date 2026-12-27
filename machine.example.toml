@@ -1,28 +1,28 @@
 # Copy to machine.toml and edit. Every path is absolute.
 # The ComfyUI and TRELLIS installs are only read: runs write to the asset library.
 
-library = "E:/Projects/AI-ML/assetwright/library"
-clips = "E:/AI/assetwright/clips"
-blender = "D:/Blender/blender.exe"
+library = "C:/path/to/assetwright/library"
+clips = "C:/path/to/models-and-tools/clips"
+blender = "C:/path/to/blender.exe"
 ffmpeg = "C:/path/to/ffmpeg.exe"
 
 [comfyui]          # Z-Image and Stable Audio
-python = "E:/AI/ComfyUI_0.44.0/ComfyUI_windows_portable/python_embeded/python.exe"
-main = "E:/AI/ComfyUI_0.44.0/ComfyUI_windows_portable/ComfyUI/main.py"
-weights = "E:/AI/pipeline-models"
-sound_weights = "E:/AI/assetwright/models/stable-audio"
+python = "C:/path/to/ComfyUI_windows_portable/python_embeded/python.exe"
+main = "C:/path/to/ComfyUI_windows_portable/ComfyUI/main.py"
+weights = "C:/path/to/z-image"   # holds diffusion_models/, text_encoders/ and vae/
+sound_weights = "C:/path/to/models-and-tools/models/stable-audio"
 
 [trellis]          # image to mesh
-python = "E:/AI/comfyui-trellis/.venv/Scripts/python.exe"
-main = "E:/AI/comfyui-trellis/ComfyUI/main.py"
+python = "C:/path/to/comfyui-trellis/.venv/Scripts/python.exe"
+main = "C:/path/to/comfyui-trellis/ComfyUI/main.py"
 
 [rig]              # background removal and auto-rigging share one environment
-python = "E:/AI/assetwright/envs/rig/Scripts/python.exe"
-birefnet = "E:/AI/assetwright/models/BiRefNet"
-mia_source = "E:/AI/assetwright/src/Make-It-Animatable"
-mia_weights = "E:/AI/assetwright/models/make-it-animatable"
+python = "C:/path/to/models-and-tools/envs/rig/Scripts/python.exe"
+birefnet = "C:/path/to/models-and-tools/models/BiRefNet"
+mia_source = "C:/path/to/models-and-tools/src/Make-It-Animatable"
+mia_weights = "C:/path/to/models-and-tools/models/make-it-animatable"
 
 [creature]         # skeletons for anything that is not human-shaped
-python = "E:/AI/assetwright/envs/skintokens/Scripts/python.exe"
-skintokens_source = "E:/AI/assetwright/src/SkinTokens"
-skintokens_weights = "E:/AI/assetwright/models/skintokens"
+python = "C:/path/to/models-and-tools/envs/skintokens/Scripts/python.exe"
+skintokens_source = "C:/path/to/models-and-tools/src/SkinTokens"
+skintokens_weights = "C:/path/to/models-and-tools/models/skintokens"

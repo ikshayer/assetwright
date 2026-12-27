@@ -39,11 +39,14 @@ class Asset:
 
     def file(self, step: str) -> Path:
         """The main output of a finished step."""
-        entry = self.record["steps"].get(step)
+        steps = self.record["steps"]
+        entry = steps.get(step)
+        kind = steps.get("image", {}).get("settings", {}).get("kind")
+        command = "creature" if step == "rig" and kind == "creature" else step  # both record a rig
         if entry is None:
-            raise AssetError(f"{self.name} has no {step!r} step yet")
+            raise AssetError(f"{self.name} has no {step} yet; run {command} first")
         if newer := entry.get("outdated_by"):
-            raise AssetError(f"the {step} of {self.name} was made before the latest {newer}; run {step} again")
+            raise AssetError(f"the {step} of {self.name} was made before the latest {newer}; run {command} again")
         path = self.path / next(iter(entry["files"]))
         if not path.is_file():
             raise AssetError(f"{path} is recorded but missing")

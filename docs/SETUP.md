@@ -1,7 +1,9 @@
 # Setup
 
-Everything below is pinned. Put it anywhere and point `machine.toml` at it; this PC uses
-`E:/AI/assetwright`.
+Everything below is pinned. Put it anywhere and point `machine.toml` at it.
+
+To let Claude or Codex use the tool, link `skills/assetwright` into their skills folder and change the two paths in its
+`SKILL.md` to where you put this repository.
 
 ## Rig environment (background removal and auto-rigging)
 
@@ -32,9 +34,6 @@ huggingface.co/Comfy-Org/stable-audio-3 at `75aad883`:
 |---|---|
 | `checkpoints/stable_audio_3_medium.safetensors` (9.2 GB) | `48d9c65e290e7bcd5194e0633bfc2424a59ee9683f5c2d58762d997b7d8ce0b5` |
 | `text_encoders/t5gemma_b_b_ul2.safetensors` (1.2 GB) | `1e1eba25be8872edb0d3c6335c6658fd6388e7b14b60da6e454e404cfcd8150e` |
-
-On this PC they are hard links to the copies under Shotwright's `_work`: no extra space, and they survive that folder's
-deletion.
 
 ## Outside picture services (optional)
 

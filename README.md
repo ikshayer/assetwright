@@ -10,7 +10,7 @@ and FBX, so it is not tied to an engine. Creatures with four or more legs, or tw
 
 ```mermaid
 flowchart LR
-    A["image<br/>Z-Image, or your own"] --> B["cutout<br/>BiRefNet"]
+    A["image<br/>Z-Image, GPT-Image, Nano Banana, or your own"] --> B["cutout<br/>BiRefNet"]
     B --> C["mesh<br/>TRELLIS.2"]
     C --> D["rig<br/>Make-It-Animatable + Blender"]
     E["clip set<br/>e.g. CC0 walk, idle, attack"] --> D
@@ -30,7 +30,7 @@ assetwright video crypt-guard
 ```
 
 `--kind` is `prop`, `character` or `creature`, and `make` finishes the asset accordingly. Run it again with another
-`--seed`, `--height` or clip and only what changed is made again. Each step is also a command of its own: `cutout`, `mesh`,
+`--seed`, `--height` or clip and only what changed is made again; the last step always is, with the default skeleton. Each step is also a command of its own: `cutout`, `mesh`,
 then `prop`, `rig` or `creature`. Two more kinds, `surface` (a wall or floor texture) and `effect` (fire or cobwebs on black), stay
 pictures.
 
@@ -51,7 +51,8 @@ creature, so copy it only to one with a similar body. `creature` runs this file 
 
 - **Facing:** `--heading` says where the mesh faces. `mesh_preview.png` shows 0, 90, 180 and 270 degrees, left to right:
   use the one that shows the face.
-- **A poor skeleton:** try `creature` with another `--seed`; each one gives a different skeleton.
+- **A poor skeleton:** try `creature` with another `--seed`; each one gives a different skeleton. From then on
+  rerun `creature`, not `make`, which goes back to the default seed.
 
 ### Options
 

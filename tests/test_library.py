@@ -3,11 +3,11 @@ import pytest
 from assetwright.library import Asset, AssetError
 
 
-def finish(asset, step):
+def finish(asset, step, **settings):
     path = asset.path / f"{step}.bin"
     asset.path.mkdir(exist_ok=True)
     path.write_text(step, encoding="utf-8")
-    asset.finish(step, [path], seconds=0, settings={}, models={})
+    asset.finish(step, [path], seconds=0, settings=settings, models={})
 
 
 def test_rerunning_a_step_makes_the_later_ones_out_of_date(tmp_path):
@@ -22,6 +22,17 @@ def test_rerunning_a_step_makes_the_later_ones_out_of_date(tmp_path):
     asset.file("cutout")
     with pytest.raises(AssetError, match="run mesh again"):
         asset.file("mesh")
+
+
+def test_an_out_of_date_creature_names_the_creature_command(tmp_path):
+    asset = Asset(tmp_path, "hound")
+    finish(asset, "image", kind="creature")
+    with pytest.raises(AssetError, match="no rig yet; run creature first"):
+        asset.file("rig")
+    finish(asset, "rig")
+    finish(asset, "mesh")
+    with pytest.raises(AssetError, match="run creature again"):
+        asset.file("rig")
 
 
 def test_nothing_is_replaced_when_one_file_is_in_use(tmp_path, monkeypatch):
