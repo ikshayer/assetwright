@@ -36,6 +36,7 @@ This file is for any agent working on the code. `README.md` covers use.
 | `clip_tools.py` | what a creature's own `clips.py` is written with: tracks, steps, settling |
 | `workers/` | scripts that run in another interpreter (rig environment or Blender) |
 | `clip_sets/` | which clips an animation file has and how its bones map to ours |
+| `setup/` | exact package versions, the download list with checksums, and its downloader; `docs/SETUP.md` uses them. Change a version only together with a real run |
 | `library.py`, `process.py`, `config.py` | asset records, child processes, paths on this PC |
 | `resources.py` | makes a step wait its turn, and for free GPU and system memory |
 | `sheet.py` | tiles preview pictures into one |

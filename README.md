@@ -101,16 +101,10 @@ Name the source, the action and the room, and listen to every take. Styles do no
 
 ## Install
 
-Needs Windows, an NVIDIA GPU with 12 GB minimum, Blender 5.2, and working ComfyUI (Z-Image) and TRELLIS.2 GGUF
-installs.
+Needs Windows 11, an NVIDIA GPU with 12 GB minimum, and 100 GB of free disk space while installing.
 
-```powershell
-uv venv --python 3.11 .venv
-uv pip install --python .venv/Scripts/python.exe -e ".[dev]"
-copy machine.example.toml machine.toml   # then edit the paths
-```
-
-`docs/SETUP.md` covers the rigging environment, model weights and the clip pack.
+[docs/SETUP.md](docs/SETUP.md) goes from an empty PC to a first asset, with commands to copy. It installs everything, including ComfyUI
+with Z-Image, TRELLIS.2 and Blender, at the exact versions used here, and checks every model against its checksum.
 
 ## Licences
 

@@ -1,28 +1,28 @@
-# Copy to machine.toml and edit. Every path is absolute.
-# The ComfyUI and TRELLIS installs are only read: runs write to the asset library.
+# Where everything is on this PC. docs/SETUP.md copies this to machine.toml with your own folders filled in.
+# Every path is absolute. The programs here are only read: runs write to the library.
 
 library = "C:/path/to/assetwright/library"
-clips = "C:/path/to/models-and-tools/clips"
-blender = "C:/path/to/blender.exe"
-ffmpeg = "C:/path/to/ffmpeg.exe"
+clips = "C:/ai-tools/clips"
+blender = "C:/ai-tools/blender/blender.exe"
+ffmpeg = "C:/ai-tools/ffmpeg/bin/ffmpeg.exe"
 
 [comfyui]          # Z-Image and Stable Audio
-python = "C:/path/to/ComfyUI_windows_portable/python_embeded/python.exe"
-main = "C:/path/to/ComfyUI_windows_portable/ComfyUI/main.py"
-weights = "C:/path/to/z-image"   # holds diffusion_models/, text_encoders/ and vae/
-sound_weights = "C:/path/to/models-and-tools/models/stable-audio"
+python = "C:/ai-tools/ComfyUI_windows_portable/python_embeded/python.exe"
+main = "C:/ai-tools/ComfyUI_windows_portable/ComfyUI/main.py"
+weights = "C:/ai-tools/models/z-image"   # holds diffusion_models/, text_encoders/ and vae/
+sound_weights = "C:/ai-tools/models/stable-audio"   # holds checkpoints/ and text_encoders/
 
 [trellis]          # image to mesh
-python = "C:/path/to/comfyui-trellis/.venv/Scripts/python.exe"
-main = "C:/path/to/comfyui-trellis/ComfyUI/main.py"
+python = "C:/ai-tools/trellis/.venv/Scripts/python.exe"
+main = "C:/ai-tools/trellis/ComfyUI/main.py"
 
 [rig]              # background removal and auto-rigging share one environment
-python = "C:/path/to/models-and-tools/envs/rig/Scripts/python.exe"
-birefnet = "C:/path/to/models-and-tools/models/BiRefNet"
-mia_source = "C:/path/to/models-and-tools/src/Make-It-Animatable"
-mia_weights = "C:/path/to/models-and-tools/models/make-it-animatable"
+python = "C:/ai-tools/envs/rig/Scripts/python.exe"
+birefnet = "C:/ai-tools/models/BiRefNet"
+mia_source = "C:/ai-tools/src/Make-It-Animatable"
+mia_weights = "C:/ai-tools/models/make-it-animatable"
 
 [creature]         # skeletons for anything that is not human-shaped
-python = "C:/path/to/models-and-tools/envs/skintokens/Scripts/python.exe"
-skintokens_source = "C:/path/to/models-and-tools/src/SkinTokens"
-skintokens_weights = "C:/path/to/models-and-tools/models/skintokens"
+python = "C:/ai-tools/envs/creature/Scripts/python.exe"
+skintokens_source = "C:/ai-tools/src/SkinTokens"
+skintokens_weights = "C:/ai-tools/models/skintokens"

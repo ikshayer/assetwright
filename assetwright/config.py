@@ -41,7 +41,7 @@ def read_machine(path: Path | None = None) -> Machine:
     if not path.is_file():
         raise ConfigError(f"{path} not found; copy machine.example.toml to machine.toml and edit it")
     try:
-        raw = tomllib.loads(path.read_text(encoding="utf-8"))
+        raw = tomllib.loads(path.read_text(encoding="utf-8-sig"))  # Windows editors may add a mark
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"cannot read {path}: {exc} (write paths with / instead of \\)") from exc
     try:
