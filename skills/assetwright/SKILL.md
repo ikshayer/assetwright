@@ -13,15 +13,25 @@ has every option, so do not read the tool's code. The one exception is `clip_too
 1. **Brief.** Read `library/<asset>/brief.md` if it exists. For a new asset, write one of at most ten lines: what it is
    for, height in metres, look, moves, sounds, and what the user decided. Update it when they decide more. Ask only about what
    changes the result and cannot be guessed.
-2. **Picture.** `assetwright image <asset> --kind prop|character|creature --subject "..."`, about 2 minutes. Look at
-   `image.png` and check it against the brief: right object, right number of parts, nothing missing or added, clear edges
-   between parts. If it is wrong, do not try more seeds: draw it again with `--with gpt-image` or `--with nano-banana`, and
-   say that you did. Then show the picture to the user and wait for a yes: everything after copies its mistakes and takes longer.
+2. **Picture.** `assetwright image <asset> --kind prop|character|creature --subject "..."`, about 2 minutes. Local
+   Z-Image makes one picture by default. For a small local choice set, add `--variants 2` through `--variants 8`; it uses
+   consecutive seeds and writes separate sibling assets named `<asset>-01`, `<asset>-02`, and so on. Existing variant
+   folders are never overwritten. Counts above 1 cannot be combined with `--file` or outside `--with gpt-image` /
+   `--with nano-banana`. Look at each picture against the brief: right object, right number of parts, nothing missing or
+   added, clear edges between parts. Each completed variant is published right away, so a later failure leaves the
+   earlier ones in place. Scratch files and logs are in the unsuffixed asset's `work/variants-*` folder. If none fits, use an
+   outside service only when the user accepts that choice, and say which service drew it. Then show the chosen picture to
+   the user and wait for a yes: later steps copy its mistakes and take longer.
 3. **Asset.** `assetwright make <asset> --height <metres>`, about 5 to 10 minutes. Look at the preview it names, and at
    `mesh_preview.png` if the shape is wrong.
 4. **Report** the file paths and any fault you see. Do not call it good because the command succeeded.
 
-Everything is in `E:/Projects/AI-ML/assetwright/library/<asset>/`. `asset.json` records steps, settings and licences.
+Everything is in `E:/Projects/AI-ML/assetwright/library/<asset>/`. `asset.json` records steps, settings, generated-file hashes and licences.
+When a step is rerun, downstream entries are marked outdated and their files stay for inspection; Assetwright refuses to
+use stale or missing generated outputs. Hash checks cover generated outputs and their recorded ancestors. A standalone
+imported mesh with no generated image or cutout lineage can be edited before direct `rig`, `creature` or `prop`. A successful
+run records its new mesh hash, while a change during the run fails. `make` uses strict current checks. Mesh and prop entries
+include advisory exact-XYZ-welded topology counts and boundary-group spans. They describe connectivity and do not repair or certify a mesh.
 
 ## What to know
 
@@ -45,6 +55,11 @@ Everything is in `E:/Projects/AI-ML/assetwright/library/<asset>/`. `asset.json` 
   skeleton seed or `--skinning`, rerun `creature` or `rig`, not `make`: `make` redoes that step with the defaults.
 - **Sounds:** `assetwright sound <asset> <name> --prompt "..."` makes three takes. Say that you cannot hear them.
 - **Film:** `assetwright video <asset>` takes 3 to 5 minutes; make it for the user, not to check your own work.
+- **Memory:** run one model at a time. ComfyUI checks RAM before startup, polls while waiting for startup, checks before
+  a graph request and polls during graph runs. An observed drop below 4 GiB of available physical RAM stops the managed
+  server and fails the step. A brief drop during a request or overlapping cutout can be missed. The floor does not promise
+  browser headroom. Local Z-Image has `offload_inactive_models = true` by default; set it to `false` in the `[comfyui]`
+  section of `machine.toml` to opt out. The setting applies to local image generation only.
 - **Selling:** `assetwright tools` lists licences. Meshes are not cleared for commercial use yet; say so if it matters.
 
 ## Saving time and tokens

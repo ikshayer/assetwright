@@ -11,6 +11,7 @@ python = "C:/ai-tools/ComfyUI_windows_portable/python_embeded/python.exe"
 main = "C:/ai-tools/ComfyUI_windows_portable/ComfyUI/main.py"
 weights = "C:/ai-tools/models/z-image"   # holds diffusion_models/, text_encoders/ and vae/
 sound_weights = "C:/ai-tools/models/stable-audio"   # holds checkpoints/ and text_encoders/
+offload_inactive_models = true   # image generation only; release inactive models from VRAM
 
 [trellis]          # image to mesh
 python = "C:/ai-tools/trellis/.venv/Scripts/python.exe"

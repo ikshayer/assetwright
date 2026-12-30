@@ -38,6 +38,16 @@ Everything lands in `library/crypt-guard/`: `image.png`, `mesh_preview.png` (the
 `prop.glb` and `.fbx` with `prop_preview.png`, or `character.glb`, `.fbx` and `.blend` with `rig_preview.png`, which
 shows the rig in motion. `asset.json` records the settings, file hashes and model licences.
 
+If you rerun a step, `asset.json` marks recorded downstream steps as outdated. Their files remain for inspection,
+but Assetwright will not use stale or missing generated outputs. Hash checks cover generated outputs and their recorded
+ancestors. A standalone imported mesh with no generated image or cutout lineage is a narrow exception. You can edit it
+before running `rig`, `creature` or `prop` directly. A successful downstream run records the new mesh hash. A change
+while that stage is running fails. `make` uses strict current checks and is not the path for keeping those edits.
+
+The mesh and prop entries in `asset.json` include advisory topology statistics: exact-XYZ-welded boundary and
+nonmanifold edge counts, collapsed triangles, connected boundary groups and the largest boundary span relative to the
+mesh bounds. These numbers describe connectivity; they do not repair the mesh or claim that a boundary is a hole.
+
 ### Creatures
 
 ```powershell
@@ -57,7 +67,14 @@ creature, so copy it only to one with a similar body. `creature` runs this file 
 ### Options
 
 - **Your own picture:** `assetwright image my-thing --file photo.png --licence "own work"`
-- **A better picture:** pictures are drawn by Z-Image on your PC. If one is wrong, add `--with gpt-image` or
+- **More local pictures:** `assetwright image crypt-guard --kind character --subject "..." --variants 4` makes four
+  sibling assets named `crypt-guard-01` through `crypt-guard-04`. It uses consecutive seeds starting at `--seed` (1 by
+  default). `--variants` defaults to 1, which keeps the usual `crypt-guard` folder and output. Counts above 1 are only
+  available for local Z-Image, not `--file` or `--with gpt-image` / `--with nano-banana`. If any target variant folder
+  already exists, the request fails without overwriting it. Each image is published as soon as it finishes, so a later
+  failure leaves earlier completed variants in place. Scratch files and logs go in the unsuffixed asset's
+  `work/variants-*` folder.
+- **A better picture:** pictures are drawn by Z-Image on your PC. If none of the local pictures fits, add `--with gpt-image` or
   `--with nano-banana` to `image`. These need the `codex` or `agy` program, signed in to your own account, and send the
   words of the request (never your files) to OpenAI or Google. The rest still runs on your PC.
 - **A look:** add `--style dark-fantasy-dungeon`. Styles are optional files in `assetwright/styles/`;
@@ -66,7 +83,12 @@ creature, so copy it only to one with a similar body. `creature` runs this file 
 - **Skinning:** `--skinning skintokens` lets SkinTokens tie a humanoid's mesh to its skeleton instead of
   Make-It-Animatable. It is better on cloth and much better on big armour; the default keeps a plain outline better.
   It does not work with `--no-fingers`.
-- **Busy PC:** a step waits, and says so, until enough GPU and system memory is free.
+- **Busy PC:** Assetwright runs one model at a time. The ComfyUI guard checks RAM before startup, polls while waiting
+  for startup, checks before a graph request, then polls during graph runs. If it observes less than 4 GiB of available
+  physical RAM, it stops the managed server and fails the step. A brief drop while a request is in flight or an overlapping
+  cutout is running can be missed. The floor does not promise browser or other application headroom. Local Z-Image uses
+  `offload_inactive_models = true` by default. To opt out for local image generation, set it to `false` under `[comfyui]`
+  in `machine.toml`; this setting does not change mesh, sound or other stages.
 
 For a character that rigs well, ask for an A-pose with empty hands and a clear gap between arms and
 body, and narrow sleeves: hanging ones can be mistaken for hands. Make weapons and shields as separate props.

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
 import time
 import tomllib
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 from pathlib import Path
 
 from PIL import Image
@@ -39,21 +40,82 @@ STABLE_AUDIO = tools.STABLE_AUDIO.licences
 
 
 def make_image(machine: Machine, asset: Asset, subject: str, *, kind: str, style: str | None = None,
-               seed: int = 1, width: int = 1024, height: int = 1280) -> Path:
+               seed: int = 1, width: int = 1024, height: int = 1280,
+               variants: int = 1) -> Path | list[Path]:
     if not subject.strip():
         raise AssetError("--subject is empty")
+    if type(variants) is not int or not 1 <= variants <= 8:
+        raise AssetError("--variants must be from 1 to 8")
+    max_seed = (1 << 64) - 1  # ComfyUI KSampler accepts unsigned 64-bit seeds.
+    if type(seed) is not int or seed < 0 or seed + variants - 1 > max_seed:
+        raise AssetError(f"--seed must let all requested variants stay from 0 to {max_seed}")
+    destinations = ([asset] if variants == 1 else
+                    [Asset(asset.path.parent, f"{asset.name}-{index:02d}")
+                     for index in range(1, variants + 1)])
+    if variants > 1:
+        existing = [item.path for item in destinations if item.path.exists()]
+        if existing:
+            raise AssetError("variant assets already exist; refusing to overwrite: "
+                             + ", ".join(str(path) for path in existing))
+
     prompt = compose_prompt(subject, kind=kind, style=style)
+    offload = getattr(machine, "offload_inactive_models", True)
+    if type(offload) is not bool:
+        raise AssetError("machine.offload_inactive_models must be a bool")
     wait_for_room("image")
-    work, started = asset.work("image"), time.monotonic()
+    if variants > 1:
+        existing = [item.path for item in destinations if item.path.exists()]
+        if existing:
+            raise AssetError("variant assets appeared while waiting; refusing to overwrite: "
+                             + ", ".join(str(path) for path in existing))
+    work = asset.work("image" if variants == 1 else "variants")
+    staged = destinations if variants == 1 else [Asset(work, item.name) for item in destinations]
+    started = time.monotonic()
     models = {name: machine.image_weights / name
               for name in ("diffusion_models", "text_encoders", "vae")}
-    with ComfyServer(machine.comfy_python, machine.comfy_main, work, models=models) as server:
-        made = server.run(graphs.image_graph(prompt, seed=seed, width=width, height=height))
-    target = asset.path / "image.png"
-    asset.finish("image", asset.install({target: made[0]}), seconds=time.monotonic() - started, models=Z_IMAGE, settings={
-        "subject": subject, "kind": kind, "style": style, "prompt": prompt, "seed": seed,
-        "size": [width, height]})
-    return target
+    targets: list[Path] = []
+    with ComfyServer(machine.comfy_python, machine.comfy_main, work, models=models,
+                     offload_inactive_models=offload) as server:
+        for index, (stage_asset, destination) in enumerate(zip(staged, destinations, strict=True)):
+            variant_seed = seed + index
+            prefix = "image" if variants == 1 else destination.name
+            graph = graphs.image_graph(prompt, seed=variant_seed, width=width, height=height)
+            graph["save"]["inputs"]["filename_prefix"] = prefix
+            variant_started = started if index == 0 else time.monotonic()
+            made = server.run(graph)
+            pngs = [path for path in made if path.suffix.lower() == ".png"]
+            expected = [path for path in pngs if path.name.startswith(f"{prefix}_")]
+            if len(pngs) != 1 or len(expected) != 1:
+                raise AssetError(f"expected exactly one {prefix}_*.png from Z-Image, got "
+                                 f"{[path.name for path in pngs]}")
+            try:
+                with Image.open(expected[0]) as picture:
+                    image_format = picture.format
+                    picture.verify()
+            except (OSError, SyntaxError) as exc:
+                raise AssetError(f"Z-Image output {expected[0]} is not a readable PNG: {exc}") from exc
+            if image_format != "PNG":
+                raise AssetError(f"Z-Image output {expected[0]} has format {image_format!r}, not PNG")
+            target = stage_asset.path / "image.png"
+            installed = stage_asset.install({target: expected[0]})
+            settings = {
+                "subject": subject, "kind": kind, "style": style, "prompt": prompt,
+                "seed": variant_seed, "size": [width, height],
+                "offload_inactive_models": offload,
+            }
+            if variants > 1:
+                settings.update({"variants": variants, "variant_index": index + 1})
+            stage_asset.finish("image", installed, seconds=time.monotonic() - variant_started,
+                               models=Z_IMAGE, settings=settings)
+            if variants > 1:
+                try:
+                    os.rename(stage_asset.path, destination.path)
+                except (FileExistsError, PermissionError) as exc:
+                    raise AssetError(f"could not publish variant {destination.name}; destination may have "
+                                     f"appeared during generation, refusing to overwrite: {destination.path}") from exc
+                target = destination.path / "image.png"
+            targets.append(target)
+    return targets[0] if variants == 1 else targets
 
 
 def make_outside_image(asset: Asset, subject: str, *, service: str, kind: str, style: str | None = None,
@@ -91,9 +153,20 @@ def make_sound(machine: Machine, asset: Asset, name: str, prompt: str, *, second
     seeds = list(range(seed, seed + takes))
     with ComfyServer(machine.comfy_python, machine.comfy_main, work, models=models) as server:
         made = server.run(graphs.sound_graph(prompt, seconds=seconds, seeds=seeds))
+    flacs = [path for path in made if path.suffix.lower() == ".flac"]
+    ordered_sources = []
+    for take in range(1, takes + 1):
+        prefix = f"take{take:02d}_"
+        matches = [path for path in flacs if path.name.startswith(prefix)]
+        if len(matches) != 1:
+            raise AssetError(f"expected one Stable Audio {prefix}*.flac for seed {seeds[take - 1]}, "
+                             f"got {[path.name for path in matches]}")
+        ordered_sources.append(matches[0])
+    if len(flacs) != takes:
+        raise AssetError(f"expected {takes} Stable Audio FLAC files, got {[path.name for path in flacs]}")
     folder = asset.path / "sounds"
     ready = {}
-    for take, source in enumerate(made, start=1):
+    for take, source in enumerate(ordered_sources, start=1):
         wav = work / f"{name}_{take:02d}.wav"
         run_worker([machine.ffmpeg, "-y", "-i", source, "-af", TRIM_END, "-c:a", "pcm_s16le", wav],
                    log=wav.with_suffix(".log"))
@@ -115,7 +188,14 @@ def use_image(asset: Asset, source: Path, *, kind: str, licence: str) -> Path:
         raise AssetError(f"cannot use {source} as a picture: {exc}") from exc
     asset.path.mkdir(parents=True, exist_ok=True)
     target = asset.path / f"image{source.suffix.lower()}"
-    shutil.copyfile(source, target)
+    same_file = source.resolve() == target.resolve()
+    if not same_file:
+        try:
+            same_file = source.samefile(target)
+        except (OSError, FileNotFoundError):
+            same_file = False
+    if not same_file:
+        shutil.copyfile(source, target)
     asset.finish("image", [target], seconds=0, models={f"supplied image {source.name}": licence},
                  settings={"supplied": True, "kind": kind})
     return target
@@ -138,24 +218,35 @@ def _trellis(machine: Machine, work: Path) -> ComfyServer:
 
 
 def make_mesh(machine: Machine, asset: Asset, *, detail: str = "medium", seed: int = 1,
-              server: ComfyServer | None = None) -> Path:
-    """`server` is a TRELLIS server that is already starting; without it, one runs for this mesh."""
+              server: ComfyServer | None = None,
+              close_server: Callable[[], None] | None = None) -> Path:
+    """Generate a mesh; close a prestarted server before Blender makes its preview."""
     cutout = asset.file("cutout")
-    wait_for_room(f"mesh-{detail}")
+    if server is None:
+        if close_server is not None:
+            raise AssetError("close_server needs a prestarted TRELLIS server")
+        wait_for_room(f"mesh-{detail}")
+    elif close_server is None:
+        raise AssetError("a prestarted TRELLIS server needs an owning close_server callback")
     started = time.monotonic()
-    with nullcontext(server) if server else _trellis(machine, asset.work("mesh")) as running:
+    context = nullcontext(server) if server is not None else _trellis(machine, asset.work("mesh"))
+    with context as running:
         work = running.work
         shutil.copyfile(cutout, work / "input" / "cutout.png")
         made = running.run(graphs.mesh_graph(
             "cutout.png", detail=graphs.MESH_DETAIL[detail], seed=seed))
-    meshes = [path for path in made if path.suffix == ".glb"]
+    meshes = [path for path in made if path.suffix.lower() == ".glb"]
     if len(meshes) != 1:
-        raise AssetError(f"expected one mesh from TRELLIS, got {[p.name for p in made]}")
+        raise AssetError(f"expected one mesh from TRELLIS, got {[path.name for path in made]}")
+    if close_server is not None:
+        close_server()
     target, preview = asset.path / "mesh.glb", work / "mesh_preview.png"
-    _prop_worker(machine, meshes[0], work, height_m=None, preview=preview)
+    report = _prop_worker(machine, meshes[0], work, height_m=None, preview=preview)
+    settings = {"detail": detail, "seed": seed}
+    if "topology" in report:
+        settings["topology"] = report["topology"]
     asset.finish("mesh", asset.install({target: meshes[0], asset.path / preview.name: preview}),
-                 seconds=time.monotonic() - started, models=TRELLIS,
-                 settings={"detail": detail, "seed": seed})
+                 seconds=time.monotonic() - started, models=TRELLIS, settings=settings)
     return target
 
 
@@ -193,10 +284,13 @@ def make(machine: Machine, asset: Asset, finish: Callable[[], Path], *, detail: 
     if not asset.current("mesh", detail=detail, seed=seed):
         wait_for_room(f"mesh-{detail}")
         # TRELLIS takes about as long to start as the cutout takes to make.
-        with _trellis(machine, asset.work("mesh")) as server:
+        work = asset.work("mesh")
+        with ExitStack() as stack:
+            server = stack.enter_context(_trellis(machine, work))
             if not asset.current("cutout"):
                 cut_out(machine, asset)
-            make_mesh(machine, asset, detail=detail, seed=seed, server=server)
+            make_mesh(machine, asset, detail=detail, seed=seed, server=server,
+                      close_server=stack.close)
     return finish()
 
 

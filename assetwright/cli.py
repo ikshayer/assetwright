@@ -35,6 +35,8 @@ def build_parser() -> argparse.ArgumentParser:
                        help="who draws it. z-image runs on this PC; the others are outside services, for when its "
                        "picture is wrong: they send the words out through your own Codex or agy sign-in")
     image.add_argument("--seed", type=int, help="for z-image; 1 by default")
+    image.add_argument("--variants", type=int, choices=range(1, 9), default=1,
+                       help="local Z-Image only: make this many new sibling assets (1 to 8)")
     image.add_argument("--wide", action="store_true", help="landscape, for wings and long bodies")
 
     command("cutout", "remove the background")
@@ -99,6 +101,9 @@ def run(args: argparse.Namespace) -> Path | str:
         return tools.report()
     if args.command == "make":
         return make_asset(args)
+    if (args.command == "image" and args.variants != 1
+            and (args.file or args.service in SERVICES)):
+        raise AssetError("--variants is only available for local Z-Image")
     unused = () if getattr(args, "skinning", None) == "skintokens" else (tools.SKINTOKENS,)
     if args.command == "image" and (args.file or args.service in SERVICES):
         machine = load_machine(set())
@@ -116,9 +121,10 @@ def run(args: argparse.Namespace) -> Path | str:
                 raise AssetError(f"{args.service} takes no --seed: it draws a new picture every time")
             return pipeline.make_outside_image(asset, args.subject, service=args.service, kind=args.kind,
                                                style=args.style, wide=args.wide)
-        return pipeline.make_image(machine, asset, args.subject, kind=args.kind, style=args.style,
+        made = pipeline.make_image(machine, asset, args.subject, kind=args.kind, style=args.style,
                                    seed=1 if args.seed is None else args.seed, width=1280 if args.wide else 1024,
-                                   height=1024 if args.wide else 1280)
+                                   height=1024 if args.wide else 1280, variants=args.variants)
+        return "\n".join(str(path) for path in made) if isinstance(made, list) else made
     if args.command == "cutout":
         return pipeline.cut_out(machine, asset)
     if args.command == "mesh":

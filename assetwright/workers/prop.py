@@ -17,6 +17,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from assetwright.topology import mesh_topology
 from assetwright.workers import bind
 
 VIEWS = (0, 90, 180, 270)  # the same angles as `creature --heading`
@@ -58,8 +59,16 @@ def main() -> None:
     camera.data.ortho_scale = 1.1 * max(size.z, size.to_2d().length)
     for yaw in VIEWS:
         bind.shoot(camera, size.z, yaw, out / f"view_{yaw:03d}.png")
+    mesh.data.calc_loop_triangles()
+    topology = mesh_topology(
+        [tuple(vertex.co) for vertex in mesh.data.vertices],
+        [tuple(triangle.vertices) for triangle in mesh.data.loop_triangles],
+    )
     (out / "report.json").write_text(json.dumps({
-        "faces": len(mesh.data.polygons), "size_m": [round(v, 3) for v in size]}), encoding="utf-8")
+        "faces": len(mesh.data.polygons),
+        "size_m": [round(v, 3) for v in size],
+        "topology": topology,
+    }, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

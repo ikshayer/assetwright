@@ -7,11 +7,14 @@ only fail: it slows the other job to a crawl or crashes it.
 from __future__ import annotations
 
 import ctypes
+import math
 import subprocess
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from functools import cache
+
+from assetwright.process import WorkerError
 
 
 @dataclass(frozen=True)
@@ -45,14 +48,57 @@ class _MemoryStatus(ctypes.Structure):
                     "total_virtual", "free_virtual", "free_extended"))]
 
 
-def free_room() -> Room:
+def _physical_memory_gb() -> tuple[float, float]:
     status = _MemoryStatus(length=ctypes.sizeof(_MemoryStatus))
     if not ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)):
-        raise ctypes.WinError()
-    vram = subprocess.run(
-        ["nvidia-smi", "--id=0", "--query-gpu=memory.free", "--format=csv,noheader,nounits"],
-        check=True, capture_output=True, text=True, timeout=30).stdout
-    return Room(vram=float(vram) / 1024, memory=status.free_physical / 2**30)
+        raise WorkerError("Could not measure physical system memory") from ctypes.WinError()
+    total = status.total_physical / 2**30
+    free = status.free_physical / 2**30
+    if not math.isfinite(total) or not math.isfinite(free) or total <= 0 or free < 0 or free > total:
+        raise WorkerError("Windows returned invalid physical-memory values")
+    return total, free
+
+
+def free_ram_gb() -> float:
+    """Return free physical RAM using only Windows GlobalMemoryStatusEx."""
+    return _physical_memory_gb()[1]
+
+
+def _measure_room() -> tuple[Room, float, float]:
+    total_memory, free_memory = _physical_memory_gb()
+    try:
+        output = subprocess.run(
+            ["nvidia-smi", "--id=0", "--query-gpu=memory.free,memory.total",
+             "--format=csv,noheader,nounits"],
+            check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise WorkerError(f"Could not measure GPU memory with nvidia-smi: {exc}") from exc
+    values = output.split(",")
+    if len(values) != 2:
+        raise WorkerError(f"nvidia-smi returned invalid GPU memory values: {output!r}")
+    try:
+        free_mib, total_mib = (float(value.strip()) for value in values)
+    except ValueError as exc:
+        raise WorkerError(f"nvidia-smi returned invalid GPU memory values: {output!r}") from exc
+    if (not math.isfinite(free_mib) or not math.isfinite(total_mib)
+            or free_mib < 0 or total_mib <= 0 or free_mib > total_mib):
+        raise WorkerError(f"nvidia-smi returned invalid GPU memory values: {output!r}")
+    free_vram = free_mib / 1024
+    total_vram = total_mib / 1024
+    return Room(vram=free_vram, memory=free_memory), total_vram, total_memory
+
+
+def free_room() -> Room:
+    return _measure_room()[0]
+
+
+def _validate_room(room: Room) -> None:
+    if not isinstance(room, Room):
+        raise WorkerError("Resource measurement returned an invalid result")
+    values = (room.vram, room.memory)
+    if any(isinstance(value, bool) or not isinstance(value, (int, float))
+           or not math.isfinite(value) or value < 0 for value in values):
+        raise WorkerError("Resource measurement returned invalid free-memory values")
 
 
 @cache
@@ -88,9 +134,21 @@ def wait_for_room(stage: str, *, turn: Callable[[Callable[[str], None]], None] =
     """Block until the stage's needs are free. Ctrl+C gives up; nothing has started yet."""
     turn(say)
     need = NEEDS[stage]
+    if measure is free_room:
+        free, total_vram, total_memory = _measure_room()
+        if need.vram > total_vram:
+            raise WorkerError(
+                f"{stage} needs {need.vram:.1f} GiB of GPU memory, but the GPU has "
+                f"{total_vram:.1f} GiB total")
+        if need.memory > total_memory:
+            raise WorkerError(
+                f"{stage} needs {need.memory:.1f} GiB of system memory, but the system has "
+                f"{total_memory:.1f} GiB total")
+    else:
+        free = measure()
+    _validate_room(free)
     last = None
     while True:
-        free = measure()
         short = []
         if free.vram < need.vram:
             short.append(f"GPU memory ({free.vram:.1f} of {need.vram:.1f} GB free)")
@@ -103,3 +161,5 @@ def wait_for_room(stage: str, *, turn: Callable[[Callable[[str], None]], None] =
             say(message)
             last = message
         sleep(10)
+        free = measure()
+        _validate_room(free)

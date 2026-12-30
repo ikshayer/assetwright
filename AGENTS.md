@@ -13,7 +13,13 @@ This file is for any agent working on the code. `README.md` covers use.
   working on that creature, and never move one into the package. Humanoids get theirs from `clip_sets/`; `rig` reads no `clips.py`.
 - **Every stage stands alone.** It reads files from the asset folder, writes files back, and records
   settings, model licences and hashes in `asset.json`. Any stage can be rerun; that marks the
-  later ones as out of date. A picture made elsewhere can start the chain.
+  later ones as out of date. Their files remain for inspection. Stale or missing generated outputs
+  are rejected, and generated outputs plus their recorded ancestors are hash checked. A standalone
+  imported mesh without generated image or cutout lineage can be edited before direct `rig`,
+  `creature` or `prop`; a successful run records the new mesh hash, while a change during the run
+  fails. `Asset.current("mesh")` remains strict. A picture made elsewhere can start the chain.
+- **Topology is advisory.** Mesh and prop records include exact-XYZ-welded topology counts and
+  boundary-group span data. These diagnostics do not repair a mesh or establish that a boundary is a hole.
 - **Look at the result before running the next stage.** Previews exist for that. A passing
   number does not mean the asset looks right.
 - **Record licences, including awkward ones.** If a component restricts commercial use, say so in
@@ -45,6 +51,10 @@ This file is for any agent working on the code. `README.md` covers use.
 ## This PC
 
 - 12 GB GPU: run one model at a time. Every stage starts its model, uses it and exits.
+- ComfyUI checks RAM before startup, polls while waiting for startup, checks before a graph request and polls during
+  graph runs. An observed drop below 4 GiB of available physical RAM fails the step and closes its managed server. A brief
+  drop during a request or overlapping cutout can be missed. This floor does not guarantee browser or other application headroom.
+- `[comfyui].offload_inactive_models` defaults to `true` for local Z-Image only; set it to `false` in `machine.toml` to opt out.
 - The ComfyUI, TRELLIS, Make-It-Animatable and SkinTokens folders in `machine.toml` belong to other tools or
   upstream projects. Never install into them or edit them.
 - Blender is 5.2, engine id `BLENDER_EEVEE`.

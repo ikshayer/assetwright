@@ -33,6 +33,7 @@ class Machine:
     creature_python: Path
     skintokens_source: Path
     skintokens_weights: Path
+    offload_inactive_models: bool = True
 
 
 def read_machine(path: Path | None = None) -> Machine:
@@ -45,6 +46,9 @@ def read_machine(path: Path | None = None) -> Machine:
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"cannot read {path}: {exc} (write paths with / instead of \\)") from exc
     try:
+        offload_inactive_models = raw["comfyui"].get("offload_inactive_models", True)
+        if type(offload_inactive_models) is not bool:
+            raise ConfigError(f"{path}: [comfyui].offload_inactive_models must be a boolean")
         return Machine(
             library=Path(raw["library"]),
             clips=Path(raw["clips"]),
@@ -63,6 +67,7 @@ def read_machine(path: Path | None = None) -> Machine:
             creature_python=Path(raw["creature"]["python"]),
             skintokens_source=Path(raw["creature"]["skintokens_source"]),
             skintokens_weights=Path(raw["creature"]["skintokens_weights"]),
+            offload_inactive_models=offload_inactive_models,
         )
     except KeyError as exc:
         raise ConfigError(f"{path} has no value for {exc}") from exc
@@ -71,7 +76,7 @@ def read_machine(path: Path | None = None) -> Machine:
 def missing_paths(machine: Machine) -> dict[str, Path]:
     """The fields that point at nothing. The library is made when first used."""
     return {name: value for name, value in vars(machine).items()
-            if name != "library" and not value.exists()}
+            if name != "library" and isinstance(value, Path) and not value.exists()}
 
 
 def load_machine(needs: set[str], path: Path | None = None) -> Machine:
