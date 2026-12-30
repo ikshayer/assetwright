@@ -390,6 +390,7 @@ class CutoutAndMeshServer:
         self.closed = True
 
     def run(self, _graph):
+        self.uv_bake = {"implementation": "mock"}
         output = self.work / "output" / "mesh.glb"
         put(output, b"fake mesh")
         return [output]

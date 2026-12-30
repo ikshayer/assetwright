@@ -57,6 +57,16 @@ In a video of a non-looping clip, Blender renders the final pose once per camera
 frames. FFmpeg now encodes one frame per scheduled picture at 30 fps, fixing an extra frame that could appear
 when it rounded individual picture durations.
 
+New TRELLIS.2 GGUF meshes use NumPy and Numba on the CPU to find which texture pixels each triangle covers
+and interpolate their 3D positions. Generation and material sampling still use the GPU. Assetwright blocks
+`nvdiffrast` and `nvdiffrec_render` in this worker. Blender makes the previews, so the optional TRELLIS lighting
+renderer is unused. This applies to Assetwright's textured mesh export only.
+
+Check `steps.mesh.settings.uv_bake` in `asset.json` for the bake receipt. If `make` reuses an older mesh, it keeps
+that mesh's original record. To regenerate from a current cutout, run `assetwright mesh <asset> --detail high --seed 1`
+with your chosen detail and seed. Back up the asset folder first if you want to keep the old mesh. Regeneration
+replaces the mesh and marks downstream steps outdated.
+
 The mesh and prop entries in `asset.json` include advisory topology statistics: exact-XYZ-welded boundary and
 nonmanifold edge counts, collapsed triangles, connected boundary groups and the largest boundary span relative to the
 mesh bounds. These numbers describe connectivity; they do not repair the mesh or claim that a boundary is a hole.
@@ -126,7 +136,7 @@ Name the source, the action and the room, and listen to every take. Styles do no
 | GPT-Image | picture from words, only when asked for | `image --with gpt-image` | outside service: OpenAI terms of your account |
 | Nano Banana | picture from words, only when asked for | `image --with nano-banana` | outside service: Google terms of your account |
 | BiRefNet | removes the background | `cutout` | MIT |
-| TRELLIS.2 | textured mesh from a picture | `mesh` | MIT |
+| TRELLIS.2 | textured mesh from a picture | `mesh` | TRELLIS.2 weights under MIT, DINOv3 under the Meta DINOv3 License, Assetwright CPU UV bake under Apache-2.0 |
 | Make-It-Animatable | humanoid skeleton and skinning | `rig` | code MIT, weights Apache-2.0; trained partly on Mixamo characters |
 | SkinTokens | skeleton and skinning for any shape | `rig`, `creature` | MIT, with a GPL folder |
 | Stable Audio 3 Medium | sound effects and ambience from words | `sound` | Stability AI Community License: free below USD 1 million yearly revenue, after registering; text encoder under Gemma terms |
@@ -146,5 +156,6 @@ with Z-Image, TRELLIS.2 and Blender, at the exact versions used here, and checks
 assetwright's own code is under the [Apache License 2.0](LICENSE). The models and tools it runs are not part of this repository and keep their own
 licences, listed in the table above.
 
-`asset.json` lists what each asset used. Sounds are free to sell with a game only within Stability AI's Community License
+`asset.json` lists what each asset used. Review the input, model and tool terms for each asset before commercial
+use. Changing the bake method alone does not establish commercial clearance. Sounds are free to sell with a game only within Stability AI's Community License
 (above).

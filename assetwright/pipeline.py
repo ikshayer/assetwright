@@ -20,7 +20,7 @@ from assetwright.comfy import ComfyServer
 from assetwright.config import REPO, Machine
 from assetwright.library import Asset, AssetError, sha256
 from assetwright.predictions import Prediction, cutout_settings
-from assetwright.process import run_worker
+from assetwright.process import WorkerError, run_worker
 from assetwright.prompts import compose_prompt
 from assetwright.resources import wait_for_room
 from assetwright.sheet import contact_sheet
@@ -250,6 +250,9 @@ def make_mesh(machine: Machine, asset: Asset, *, detail: str = "medium", seed: i
         shutil.copyfile(cutout, work / "input" / "cutout.png")
         made = running.run(graphs.mesh_graph(
             "cutout.png", detail=graphs.MESH_DETAIL[detail], seed=seed))
+        uv_bake = getattr(running, "uv_bake", None)
+        if not isinstance(uv_bake, dict) or not uv_bake:
+            raise WorkerError("TRELLIS returned no verified CPU UV bake")
     meshes = [path for path in made if path.suffix.lower() == ".glb"]
     if len(meshes) != 1:
         raise AssetError(f"expected one mesh from TRELLIS, got {[path.name for path in made]}")
@@ -257,7 +260,11 @@ def make_mesh(machine: Machine, asset: Asset, *, detail: str = "medium", seed: i
         close_server()
     target, preview = asset.path / "mesh.glb", work / "mesh_preview.png"
     report = _prop_worker(machine, meshes[0], work, height_m=None, preview=preview)
-    settings = {"detail": detail, "seed": seed}
+    triangles = report.get("topology", {}).get("triangles")
+    if triangles is not None and "triangles" in uv_bake and triangles != uv_bake["triangles"]:
+        raise WorkerError(f"TRELLIS CPU UV bake covered {uv_bake['triangles']} triangles "
+                          f"but Blender imported {triangles}")
+    settings = {"detail": detail, "seed": seed, "uv_bake": uv_bake}
     if "topology" in report:
         settings["topology"] = report["topology"]
     asset.finish("mesh", asset.install({target: meshes[0], asset.path / preview.name: preview}),

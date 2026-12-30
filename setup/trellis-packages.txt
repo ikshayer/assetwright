@@ -90,8 +90,6 @@ nest-asyncio==1.6.0
 networkx==3.6.1
 numba==0.68.1
 numpy==2.4.6
-nvdiffrast @ https://github.com/PozzettiAndrea/cuda-wheels/releases/download/nvdiffrast-latest/nvdiffrast-0.4.0%2Bcu128torch2.8-cp311-cp311-win_amd64.whl#sha256=fa68e014eb2f39a723cdc23f8b73d8bc544928b78ab4d442c9805547bc4a2f9d
-nvdiffrec-render @ https://github.com/PozzettiAndrea/cuda-wheels/releases/download/nvdiffrec_render-latest/nvdiffrec_render-0.0.1%2Bcu128torch2.8-cp311-cp311-win_amd64.whl#sha256=8b2165e7abe38d5a53b14aba9ce9e7159ff5d34005fd4e5dbb28613e52438a42
 o-voxel @ https://github.com/PozzettiAndrea/cuda-wheels/releases/download/o_voxel-latest/o_voxel-0.0.1%2Bcu128torch2.8-cp311-cp311-win_amd64.whl#sha256=ccda3274a4a88ff54e057f1d1bd92c4a3c1d6f7d1d593caa4dc6b6362da1a234
 onnxruntime==1.31.1
 open3d==0.20.0

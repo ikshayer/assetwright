@@ -113,9 +113,17 @@ Copy-Item "$patch\remeshing.py" "$T\trellis\.venv\Lib\site-packages\cumesh\remes
 Copy-Item "$patch\flexible_dual_grid.py" "$T\trellis\.venv\Lib\site-packages\o_voxel\convert\flexible_dual_grid.py"
 ```
 
-**Do not run the add-on's own `install.py`:** on Windows it picks Linux packages. The commands above do its work, including the
-two patches at the end. Seven of the packages are ready-built files from two GitHub projects, not from PyPI; the list has their
-checksums.
+**Skip the add-on's own `install.py`.** It selects Linux packages on Windows. Use the pinned list and both patches
+above. The list includes checksums for five prebuilt wheels from two GitHub projects.
+
+Assetwright's GGUF mesh worker uses the pinned NumPy and Numba packages for CPU texture rasterization. Leave
+`nvdiffrast` and `nvdiffrec-render` out of this installation. Other ComfyUI workflows may still use them, so leave
+existing shared environments intact. The worker blocks those imports for its own process.
+
+Keep the source revisions in step 4. The worker checks the hashes of the TRELLIS node and `o_voxel` files it
+adapts in memory. If your installation also contains the optional `visualbruno/ComfyUI-Trellis2` node, its checked
+files must match commit `b0e84c0f29857a444e8bcb5b9be2ea218e96efd0`. A source mismatch stops the bake.
+Restore the pinned versions before retrying, or revalidate the worker against the new sources.
 
 ### Background removal and humanoid rigging
 
@@ -157,7 +165,8 @@ installed, on PATH and signed in to your own accounts.
 & "$A\.venv\Scripts\assetwright.exe" make test-barrel --height 0.9
 ```
 
-Open `library\test-barrel\image.png` and `prop_preview.png` in `$A`. To check characters and sound too:
+Open `library\test-barrel\image.png` and `prop_preview.png` in `$A`. Check `steps.mesh.settings.uv_bake` in
+`library\test-barrel\asset.json` for the CPU bake receipt. To check characters and sound too:
 
 ```powershell
 & "$A\.venv\Scripts\assetwright.exe" image test-guard --kind character --subject "a stocky castle guard in plain plate armour"

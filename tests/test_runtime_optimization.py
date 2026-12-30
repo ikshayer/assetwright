@@ -403,6 +403,7 @@ def test_make_closes_comfy_before_blender_preview(tmp_path, monkeypatch):
             events.append("server-shutdown")
 
         def run(self, _graph):
+            self.uv_bake = {"implementation": "mock"}
             output = self.work / "output" / "mesh.glb"
             output.write_bytes(b"mesh")
             return [output]

@@ -21,8 +21,39 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Self
 
-from assetwright import resources
+from assetwright import graphs, resources
+from assetwright.library import sha256
 from assetwright.process import KillOnCloseJob, WorkerError, log_tail
+from assetwright.workers import trellis_cpu_uv
+
+_UV_WORKER = Path(trellis_cpu_uv.__file__).resolve()
+
+
+def _verified_bake(path: Path, size: int) -> dict:
+    """Require evidence from this graph's CPU bake before returning any output."""
+    try:
+        if path.is_symlink() or not path.is_file() or path.stat().st_size > 64 * 1024:
+            raise ValueError("missing or unsafe receipt")
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            raise TypeError("expected a JSON object")
+        elapsed = data.get("elapsed_seconds")
+        pins = trellis_cpu_uv.PINS
+        if (data.get("schema") != trellis_cpu_uv.SCHEMA
+                or data.get("implementation") != trellis_cpu_uv.IMPLEMENTATION
+                or data.get("blocked_packages") != list(trellis_cpu_uv.DENIED)
+                or data.get("loaded_forbidden_packages") != []
+                or data.get("worker_sha256") != sha256(_UV_WORKER)
+                or data.get("verified_sources") not in (pins, pins | trellis_cpu_uv.OPTIONAL_PINS)):
+            raise ValueError("worker, source or renderer identity mismatch")
+        if (any(type(data.get(field)) is not int or data[field] <= 0
+                for field in ("size", "triangles", "covered_texels"))
+                or data["size"] != size or data["covered_texels"] > size * size
+                or type(elapsed) not in (int, float) or not math.isfinite(elapsed) or elapsed < 0):
+            raise ValueError("invalid bake measurements or unexpected texture size")
+    except (OSError, ValueError, TypeError, OverflowError, RecursionError) as exc:
+        raise WorkerError(f"Invalid TRELLIS CPU UV receipt {path}: {exc}") from exc
+    return data
 
 
 def _free_port() -> int:
@@ -58,7 +89,9 @@ class ComfyServer:
         self._child: subprocess.Popen | None = None
         self._python, self._main = python, main
         self._models = models or {}
-        self._custom_nodes = custom_nodes
+        self._custom_nodes = tuple(custom_nodes)
+        self._uv_report = work / "uv-bake.json" if self._custom_nodes == graphs.TRELLIS_NODES else None
+        self.uv_bake: dict | None = None
         self._offload_inactive_models = offload_inactive_models
         self._startup_timeout_s = float(startup_timeout_s)
         self._run_timeout_s = float(run_timeout_s)
@@ -73,6 +106,9 @@ class ComfyServer:
             "--cache-none", "--database-url", "sqlite:///:memory:",
             "--disable-all-custom-nodes",
         ]
+        if self._uv_report is not None:
+            command[3:4] = [str(_UV_WORKER), "--report", str(self._uv_report.absolute()),
+                            "--worker", str(self._main.absolute()), "--"]
         if self._custom_nodes:
             command += ["--whitelist-custom-nodes", *self._custom_nodes]
         if self._offload_inactive_models:
@@ -243,6 +279,13 @@ class ComfyServer:
         with self._run_lock:
             self._check_ram_floor()
             self._wait_until_up()
+            self.uv_bake = None
+            if self._uv_report is not None:
+                if self._uv_report.exists() or self._uv_report.is_symlink():
+                    raise WorkerError(f"Stale TRELLIS CPU UV receipt {self._uv_report}")
+                texture_size = graph.get("finish", {}).get("inputs", {}).get("texture_size")
+                if type(texture_size) is not int or texture_size <= 0:
+                    raise WorkerError("TRELLIS graph has no valid texture size")
             before = self._output_snapshot()
             deadline = time.monotonic() + self._run_timeout_s
             body = json.dumps({"prompt": graph, "client_id": uuid.uuid4().hex}).encode()
@@ -283,6 +326,8 @@ class ComfyServer:
                         raise WorkerError(
                             f"ComfyUI graph failed; log {self.log}\n{log_tail(self.log)}")
                     self._check_ram_floor()
+                    if self._uv_report is not None:
+                        self.uv_bake = _verified_bake(self._uv_report, texture_size)
                     after = self._output_snapshot()
                     return self._new_output_files(record, before, after)
                 remaining = deadline - time.monotonic()

@@ -9,8 +9,6 @@ from typing import Literal
 
 from assetwright.config import ConfigError, missing_paths, read_machine
 
-NVDIFFRAST = "NVIDIA Source Code License, research and evaluation use only"
-
 
 @dataclass(frozen=True)
 class Tool:
@@ -42,9 +40,9 @@ BIREFNET = Tool(
 TRELLIS = Tool(
     "TRELLIS.2", "textured mesh from a picture", ("mesh",),
     {"TRELLIS.2-4B": "MIT", "DINOv3 ViT-L": "Meta DINOv3 License",
-     "nvdiffrast (texture baking)": NVDIFFRAST},
-    "no", needs=("trellis_python", "trellis_main"),
-    why="texture baking uses nvdiffrast, licensed for research and evaluation only")
+     "AssetWright CPU UV bake": "Apache-2.0"},
+    "check", needs=("trellis_python", "trellis_main"),
+    why="check DINOv3 and model terms. Older meshes retain the licences in their asset records")
 MIA = Tool(
     "Make-It-Animatable", "humanoid skeleton and skinning", ("rig",),
     {"Make-It-Animatable code": "MIT", "Make-It-Animatable weights": "Apache-2.0, trained partly on Mixamo characters"},
