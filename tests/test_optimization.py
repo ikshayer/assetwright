@@ -477,10 +477,10 @@ def test_standalone_mesh_edit_can_be_rerigged_and_invalidates_downstream_steps(
 
     ran = []
 
-    def run_worker(command, *, log):
+    def run_worker(command, *, log, **_kwargs):
         if "--seed" in command:
             ran.append("skeleton")
-            Path(command[command.index("--seed") - 1]).write_bytes(b"skeleton")
+            Path(command[5]).write_bytes(b"skeleton")
             return
         job = json.loads(Path(command[-1]).read_text(encoding="utf-8"))
         ran.append(job)
@@ -496,11 +496,18 @@ def test_standalone_mesh_edit_can_be_rerigged_and_invalidates_downstream_steps(
     monkeypatch.setattr(pipeline, "run_worker", run_worker)
     monkeypatch.setattr(pipeline, "wait_for_room", lambda _stage: None)
     monkeypatch.setattr(pipeline, "contact_sheet", lambda _rows, target: target.write_bytes(b"x"))
+    source, weights = tmp_path / "skintokens-source", tmp_path / "skintokens-weights"
+    source.mkdir()
+    weights.mkdir()
+    (source / "predictor.py").write_bytes(b"SkinTokens source")
+    (weights / "model.ckpt").write_bytes(b"SkinTokens weights")
+    python = tmp_path / "creature-python.exe"
+    python.write_bytes(b"python fixture")
     machine = SimpleNamespace(
-        creature_python="python",
-        skintokens_source="source",
-        skintokens_weights="weights",
-        blender="blender",
+        creature_python=python,
+        skintokens_source=source,
+        skintokens_weights=weights,
+        blender=tmp_path / "blender.exe",
     )
 
     pipeline.rig_creature(machine, asset)

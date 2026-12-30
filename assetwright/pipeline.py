@@ -19,6 +19,7 @@ from assetwright import graphs, outside, tools
 from assetwright.comfy import ComfyServer
 from assetwright.config import REPO, Machine
 from assetwright.library import Asset, AssetError, sha256
+from assetwright.predictions import Prediction, cutout_settings
 from assetwright.process import run_worker
 from assetwright.prompts import compose_prompt
 from assetwright.resources import wait_for_room
@@ -206,10 +207,24 @@ def cut_out(machine: Machine, asset: Asset) -> Path:
     wait_for_room("cutout")
     work, started = asset.work("cutout"), time.monotonic()
     target, made = asset.path / "cutout.png", work / "cutout.png"
+    settings = cutout_settings(machine, WORKERS, image)
     run_worker([machine.rig_python, WORKERS / "cutout.py", machine.birefnet, image, made],
                log=work / "worker.log")
-    asset.finish("cutout", asset.install({target: made}), seconds=time.monotonic() - started, models=BIREFNET, settings={})
+    if sha256(image) != settings["image_sha256"]:
+        raise AssetError("the source picture changed during background removal, run cutout again")
+    asset.finish("cutout", asset.install({target: made}), seconds=time.monotonic() - started,
+                 models=BIREFNET, settings=settings)
     return target
+
+
+def _current_cutout(machine: Machine, asset: Asset, image: Path) -> bool:
+    if not asset.current("cutout"):
+        return False
+    entry = asset.record["steps"]["cutout"]
+    if not entry["models"] and not entry["settings"]:
+        return True  # A supplied cutout has no local model recipe.
+    return (entry["models"] == BIREFNET and bool(entry["settings"].get("recipe"))
+            and entry["settings"] == cutout_settings(machine, WORKERS, image))
 
 
 def _trellis(machine: Machine, work: Path) -> ComfyServer:
@@ -280,14 +295,14 @@ def finish_prop(machine: Machine, asset: Asset, *, height_m: float) -> Path:
 def make(machine: Machine, asset: Asset, finish: Callable[[], Path], *, detail: str = "medium",
          seed: int = 1) -> Path:
     """From an approved picture to a finished asset. Steps that are still up to date are kept."""
-    asset.file("image")
+    image = asset.file("image")
     if not asset.current("mesh", detail=detail, seed=seed):
         wait_for_room(f"mesh-{detail}")
         # TRELLIS takes about as long to start as the cutout takes to make.
         work = asset.work("mesh")
         with ExitStack() as stack:
             server = stack.enter_context(_trellis(machine, work))
-            if not asset.current("cutout"):
+            if not _current_cutout(machine, asset, image):
                 cut_out(machine, asset)
             make_mesh(machine, asset, detail=detail, seed=seed, server=server,
                       close_server=stack.close)
@@ -334,20 +349,34 @@ def rig(machine: Machine, asset: Asset, *, height_m: float = 1.8, fingers: bool 
     chosen, clip_licence = choose_clips(machine, clip_set, clips or [])
     wait_for_room("rig")
     work, started = asset.work("rig"), time.monotonic()
-    predicted = work / "rig.npz"
-    pytorch3d = machine.mia_source.parent / "pytorch3d"
-    run_worker([machine.rig_python, WORKERS / "predict_rig.py", machine.mia_source,
-                machine.mia_weights, mesh, predicted, *([] if fingers else ["--no-fingers"])],
-               log=work / "predict.log", env={"PYTHONPATH": str(pytorch3d)})
-    models, settings = MIA, {"height_m": height_m, "fingers": fingers, "skinning": skinning}
+    mia = Prediction(asset, machine, WORKERS, mesh, "mia", fingers=fingers)
+    predicted = mia.path
+    if not mia.verified():
+        pytorch3d = machine.mia_source.parent / "pytorch3d"
+        made = work / "rig.npz"
+        run_worker([machine.rig_python, WORKERS / "predict_rig.py", machine.mia_source,
+                    machine.mia_weights, mesh, made, *([] if fingers else ["--no-fingers"])],
+                   log=work / "predict.log", env={"PYTHONPATH": str(pytorch3d)})
+        predicted = mia.stage(made)
+    keys = {"mia": mia.key}
+    models, settings = MIA, {"height_m": height_m, "fingers": fingers, "skinning": skinning,
+                             "prediction_keys": keys}
     skinned = predicted
+    skin = None
     if skintokens:
         wait_for_room("creature")  # the same model as for creatures
-        skinned = work / "skinned.npz"
-        run_worker([machine.creature_python, WORKERS / "predict_rig_skintokens.py",
-                    machine.skintokens_source, machine.skintokens_weights, mesh, skinned,
-                    "--skeleton", predicted, "--seed", str(seed)],
-                   log=work / "skinning.log")
+        skin = Prediction(asset, machine, WORKERS, mesh, "skintokens", seed=seed,
+                          skeleton_key=mia.key,
+                          skeleton_sha256=sha256(predicted))
+        keys["skintokens"] = skin.key
+        skinned = skin.path
+        if not skin.verified():
+            made = work / "skinned.npz"
+            run_worker([machine.creature_python, WORKERS / "predict_rig_skintokens.py",
+                        machine.skintokens_source, machine.skintokens_weights, mesh, made,
+                        "--skeleton", predicted, "--seed", str(seed)],
+                       log=work / "skinning.log")
+            skinned = skin.stage(made)
         models, settings = {**MIA, **SKINTOKENS}, {**settings, "seed": seed}
     output = work / "out"
     job = work / "bind.json"
@@ -355,6 +384,9 @@ def rig(machine: Machine, asset: Asset, *, height_m: float = 1.8, fingers: bool 
                                "height_m": height_m, "clips": chosen}, indent=2), encoding="utf-8")
     run_worker([machine.blender, "-b", "--factory-startup", "--python-exit-code", "1",
                 "-P", WORKERS / "bind.py", "--", job], log=work / "bind.log")
+    mia.publish()
+    if skin is not None:
+        skin.publish()
     names = [clip["name"] for clip in chosen]
     return _collect_rig(asset, output, names, seconds=time.monotonic() - started,
                         models={**models, **clip_licence},
@@ -377,23 +409,26 @@ def rig_creature(machine: Machine, asset: Asset, *, heading: float = 0, height_m
     wait_for_room("creature")
     work, started = asset.work("rig"), time.monotonic()
     output, job = work / "out", work / "animate.json"
-    # Kept, because predicting takes longer than everything else and a clip edit does not change it.
-    predicted = asset.path / "work" / f"skeleton-{sha256(mesh)[:16]}-{seed}.npz"
-    if not predicted.is_file():
+    skeleton = Prediction(asset, machine, WORKERS, mesh, "creature", seed=seed)
+    predicted = skeleton.path
+    if not skeleton.verified():
+        made = work / "rig.npz"
         run_worker([machine.creature_python, WORKERS / "predict_rig_skintokens.py",
-                    machine.skintokens_source, machine.skintokens_weights, mesh, work / "rig.npz",
+                    machine.skintokens_source, machine.skintokens_weights, mesh, made,
                     "--seed", str(seed)], log=work / "predict.log")
-        asset.install({predicted: work / "rig.npz"})
+        predicted = skeleton.stage(made)
     job.write_text(json.dumps({"mesh": str(mesh), "rig": str(predicted), "heading": heading,
                                "height_m": height_m, "output_dir": str(output),
                                "clip_file": clip_file and str(clip_file), "clips": clips or None},
                               indent=2), encoding="utf-8")
     run_worker([machine.blender, "-b", "--factory-startup", "--python-exit-code", "1",
                 "-P", WORKERS / "animate_creature.py", "--", job], log=work / "animate.log")
+    skeleton.publish()
     made = json.loads((output / "rig_report.json").read_text(encoding="utf-8"))["clips"]
     return _collect_rig(asset, output, list(made), seconds=time.monotonic() - started,
                         models=SKINTOKENS, settings={"heading": heading, "height_m": height_m,
-                                                     "seed": seed, "clips": list(made)})
+                                                     "seed": seed, "clips": list(made),
+                                                     "prediction_keys": {"creature": skeleton.key}})
 
 
 def _collect_rig(asset: Asset, output: Path, clips: list[str], *, seconds: float,
@@ -434,10 +469,11 @@ def film(machine: Machine, asset: Asset, *, clips: list[str] | None = None, size
         list(pool.map(shoot, chosen))
     shots = [shot for name in chosen for shot in sorted((frames / name).glob("*.png"))]
     listing = work / "frames.txt"
-    listing.write_text("".join(f"file '{shot.as_posix()}'\nduration {1 / FPS:.6f}\n"
-                               for shot in shots), encoding="utf-8")
+    listing.write_text("".join(f"file '{shot.as_posix()}'\n" for shot in shots), encoding="utf-8")
     target, made = asset.path / "animation.mp4", work / "animation.mp4"
-    run_worker([machine.ffmpeg, "-y", "-f", "concat", "-safe", "0", "-i", listing,
+    # Number decoded pictures at the animation rate. Concat durations alone round
+    # to the PNG demuxer's time base and can duplicate or skip frames.
+    run_worker([machine.ffmpeg, "-y", "-f", "concat", "-safe", "0", "-r", str(FPS), "-i", listing,
                 "-r", str(FPS), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p",
                 "-movflags", "+faststart", made], log=work / "encode.log")
     shutil.rmtree(frames)

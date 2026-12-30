@@ -27,7 +27,7 @@ def sha256(path: Path) -> str:
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def _output_hashes(files: list[Path]) -> list[str]:
+def file_hashes(files: list[Path]) -> list[str]:
     """Hash in input order, with at most two streaming readers for large batches."""
     parallel = False
     if len(files) > 1:
@@ -187,7 +187,7 @@ class Asset:
                models: dict[str, str]) -> None:
         """Record a step. `models` maps each model or source used to its licence."""
         names = [path.relative_to(self.path).as_posix() for path in files]
-        hashes = dict(zip(names, _output_hashes(files), strict=True))
+        hashes = dict(zip(names, file_hashes(files), strict=True))
         record = self.record  # read after the slow hashing, so another step's record is not lost
         changed = {step}
         if MADE_FROM.get(step) == "mesh" and _editable_mesh(record["steps"]):

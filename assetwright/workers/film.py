@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -110,11 +111,19 @@ def main() -> None:
         length = int(action.frame_range[1])
         middle, needed = covered(body, range(0, length + 1, 3))
         shots = schedule(length, clip["loop"], job["fps"])
+        last_pose = last_picture = None
         for i, (frame, yaw) in enumerate(shots):
+            picture = folder / f"{i:05d}.png"
+            # The final hold has the same pose and camera. Keep its frame numbers
+            # for FFmpeg, but only render that picture once at each angle.
+            if not clip["loop"] and last_pose == (frame, yaw):
+                shutil.copyfile(last_picture, picture)
+                continue
             bpy.context.scene.frame_set(frame)
             aim(camera, middle, needed, yaw)
-            bpy.context.scene.render.filepath = str(folder / f"{i:05d}.png")
+            bpy.context.scene.render.filepath = str(picture)
             bpy.ops.render.render(write_still=True)
+            last_pose, last_picture = (frame, yaw), picture
 
 
 if __name__ == "__main__":

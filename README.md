@@ -44,6 +44,19 @@ ancestors. A standalone imported mesh with no generated image or cutout lineage 
 before running `rig`, `creature` or `prop` directly. A successful downstream run records the new mesh hash. A change
 while that stage is running fails. `make` uses strict current checks and is not the path for keeping those edits.
 
+Changing a height or a clip keeps a current mesh. When `make` needs a new mesh, it reuses a generated cutout only
+if the source image, cutout, BiRefNet model and worker still match. Older generated cutouts without this information
+are regenerated once. Running `cutout` directly always removes the background again.
+
+Humanoid and creature rigging keep predictions in the asset's `work/predictions/` folder. Changing clips or height
+can reuse verified joints and skin weights. A change to the mesh, predictor, weights, fingers or applicable seed
+requires a new prediction for the affected model. Blender still binds, previews and exports the rig. New predictions
+enter the cache only after Blender succeeds.
+
+In a video of a non-looping clip, Blender renders the final pose once per camera angle and copies it for the hold
+frames. FFmpeg now encodes one frame per scheduled picture at 30 fps, fixing an extra frame that could appear
+when it rounded individual picture durations.
+
 The mesh and prop entries in `asset.json` include advisory topology statistics: exact-XYZ-welded boundary and
 nonmanifold edge counts, collapsed triangles, connected boundary groups and the largest boundary span relative to the
 mesh bounds. These numbers describe connectivity; they do not repair the mesh or claim that a boundary is a hole.
